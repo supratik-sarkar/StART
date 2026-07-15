@@ -576,8 +576,17 @@ def llm_check(
         raise typer.Exit(code=1)
 
 
-@app.command("review")
-def review(
+review_app = typer.Typer(
+    name="review",
+    help="StART: Standardized Agentic Reusable Tests — consolidated review commands.",
+    no_args_is_help=False,
+    context_settings={"allow_interspersed_args": True}
+)
+app.add_typer(review_app, name="review")
+
+@review_app.callback(invoke_without_command=True)
+def review_callback(
+    ctx: typer.Context,
     data: str = typer.Argument(
         None, help="Dataset path (csv/tsv/parquet/feather/excel/json/jsonl). Omit for the demo dataset."
     ),
@@ -591,7 +600,7 @@ def review(
     split_strategy: str = typer.Option(
         "stratified", help="random | stratified | time_based | group | custom."
     ),
-    architecture: str = typer.Option("mlp", help="Tabular family: mlp | residual_mlp | wide_deep."),
+    architecture: str = typer.Option("mlp", help="Tabular family: mlp | residual_mlp | wide_deep | catboost | distributed_random_forest."),
     activation: str = typer.Option(
         "relu", help="relu | leaky_relu | gelu | tanh | selu | elu."
     ),
@@ -630,40 +639,392 @@ def review(
     output_root: str = typer.Option("start_output", help="Output directory root."),
     seed: int = typer.Option(42, help="Random seed."),
 ) -> None:
-    """Run the full StART model-risk review: data discovery -> target -> task
-    inference -> split planning -> feature engineering -> model recommendation
-    -> (optional) execution -> evidence -> agentic challenge/governance/sign-off
-    -> AI-engineering stages -> report. Every stage is shown; deterministic mode
-    is the default and needs no key. The LLM (if selected) reasons only over the
-    evidence bundle, never raw data; the enterprise gateway routes exclusively
-    through src/start/enterprise/. With --enterprise, the review runs as explicit
-    layers and emits an audit-ready governance dashboard."""
+    """Run the StART model review setup wizard or run a standard non-interactive review."""
+    if ctx.invoked_subcommand is not None:
+        return
+
+    # If it is interactive:
+    config_state = None
+    if not non_interactive:
+        from start.main import run_interactive_setup_wizard
+        config_state = run_interactive_setup_wizard()
+        data = None if "Built-In" in config_state["dataset_vector"] else config_state["dataset_vector"].split(": ", 1)[1]
+        target = config_state["target_column"]
+        run_dl = True
+
     from start.interactive_review import (
         ReviewConfig,
         prompt_review_config,
         run_interactive_review,
     )
 
-    cfg = ReviewConfig(
-        data_path=data,
-        target=target,
-        task_override=task,
-        split_strategy=split_strategy,
-        architecture_family=architecture,
-        activation=activation,
-        explain_method=explain_method,
-        robustness_suite=robustness,
-        agent_mode=agent_mode,
-        llm_provider=llm_provider,
-        run_dl=run_dl,
-        enterprise_mode=enterprise,
-        costlier_errors=cost,
-        accept_recommendations=accept_recommendations,
-        show_progress=show_progress,
-        non_interactive=non_interactive,
-        output_root=output_root,
+    if config_state:
+        cfg = ReviewConfig(
+            data_path=data,
+            target=target,
+            task_override=config_state.get("task_type", task),
+            split_strategy=config_state["split_strategy_name"],
+            architecture_family=config_state["model"],
+            activation=config_state.get("activation", activation),
+            explain_method=config_state.get("explain_method", explain_method),
+            robustness_suite=robustness,
+            agent_mode=config_state.get("agent_mode", agent_mode),
+            llm_provider=config_state.get("llm_provider", llm_provider),
+            run_dl=run_dl,
+            enterprise_mode=enterprise,
+            costlier_errors=cost,
+            accept_recommendations=accept_recommendations,
+            show_progress=show_progress,
+            non_interactive=non_interactive,
+            output_root=output_root,
+            seed=seed,
+            class_weight=config_state["class_weight"],
+            preset_key=config_state.get("preset_key"),
+            custom_space=config_state.get("custom_tuning_params"),
+            tuning_strategy=config_state.get("tuning_strategy", "none"),
+            tuning_trials=config_state.get("tuning_trials", 0),
+            k_folds=config_state.get("k_folds", 3),
+            validation_scheme=config_state.get("validation_scheme", "holdout"),
+            objective=config_state.get("objective", ""),
+            llm_model=config_state.get("llm_model"),
+        )
+        cfg.train_prop = config_state["split_proportions"][0]
+        cfg.test_prop = config_state["split_proportions"][1]
+        cfg.oos_prop = config_state["split_proportions"][2]
+        
+        if config_state.get("clarification"):
+            cfg.notes.append(f"User clarification: {config_state['clarification']}")
+            from start.interactive_review import _infer_cost_priority
+            inferred = _infer_cost_priority(config_state["clarification"])
+            if inferred:
+                cfg.costlier_errors = inferred
+    else:
+        cfg = ReviewConfig(
+            data_path=data,
+            target=target,
+            task_override=task,
+            split_strategy=split_strategy,
+            architecture_family=architecture,
+            activation=activation,
+            explain_method=explain_method,
+            robustness_suite=robustness,
+            agent_mode=agent_mode,
+            llm_provider=llm_provider,
+            run_dl=run_dl,
+            enterprise_mode=enterprise,
+            costlier_errors=cost,
+            accept_recommendations=accept_recommendations,
+            show_progress=show_progress,
+            non_interactive=non_interactive,
+            output_root=output_root,
+            seed=seed,
+        )
+        if not non_interactive:
+            cfg = prompt_review_config(initial=cfg)
+    run_interactive_review(cfg)
+
+
+@review_app.command("propensity-demo")
+def review_propensity_demo(
+    non_interactive: bool = typer.Option(
+        False, "--non-interactive", help="Run with safe defaults, no prompts."
+    ),
+    model: str = typer.Option("random_forest", help="random_forest | xgboost | lightgbm | catboost | distributed_random_forest."),
+    tuning: str = typer.Option("none", help="none | grid | random | optuna."),
+    cv: int = typer.Option(None, help="K for K-fold CV (3 or 5); omit for holdout."),
+    cohort: str = typer.Option("test", help="Sensitivity cohort: test | oos | development."),
+    seed: int = typer.Option(42, help="Random seed."),
+    output_root: str = typer.Option("start_output", help="Output directory root."),
+    train: str = typer.Option(None, help="Your train data (csv/parquet/feather/Delta dir)."),
+    test: str = typer.Option(None, help="Your test data; omit to auto-split train."),
+    oos: str = typer.Option(None, help="Your out-of-sample data; omit to auto-split train."),
+    target: str = typer.Option(None, help="Target column name in your data."),
+    agent_mode: str = typer.Option(
+        "deterministic", "--agent-mode", help="deterministic | llm (evidence-grounded)."
+    ),
+    llm_provider: str = typer.Option(
+        None, help="Agent LLM provider override (none | openai | anthropic | ... )."
+    ),
+) -> None:
+    """Propensity-style model review demo: 60/20/20 split, feature checks, model + tuning choice."""
+    from start.modeling.data import TARGET_COLUMN
+    from start.modeling.propensity import PropensityOptions, prompt_options, run_propensity_demo
+
+    opts = PropensityOptions(
+        model=model,
+        tuning=tuning,
+        cv_folds=cv,
+        sensitivity_cohort=cohort,
         seed=seed,
+        output_root=output_root,
+        train_path=train,
+        test_path=test,
+        oos_path=oos,
+        target_column=target or TARGET_COLUMN,
+        agent_mode=agent_mode,
+        llm_provider=llm_provider or "",
     )
     if not non_interactive:
-        cfg = prompt_review_config(initial=cfg)
-    run_interactive_review(cfg)
+        opts = prompt_options(initial=opts)
+    run_propensity_demo(opts)
+
+
+@review_app.command("agent-review")
+def review_agent_review_cmd(
+    config: str = _AGENT_OPTS["config"],
+    prompt_for_key: bool = typer.Option(
+        None,
+        "--prompt-for-key/--no-prompt-for-key",
+        help="Securely prompt for a missing API key (default: only on interactive terminals).",
+    ),
+    allow_fallback: bool = typer.Option(
+        False, "--allow-deterministic-fallback", help="Fall back instead of failing on a missing key."
+    ),
+    agent_mode: str = typer.Option("deterministic", "--agent-mode", help="deterministic | llm."),
+    llm_provider: str = _AGENT_OPTS["llm_provider"],
+    run_id: str = _AGENT_OPTS["run_id"],
+    evidence_dir: str = _AGENT_OPTS["evidence_dir"],
+    ledger: str = _AGENT_OPTS["ledger"],
+) -> None:
+    """Full dual-mode agent review over stored evidence."""
+    agent_review_cmd(config, prompt_for_key, allow_fallback, agent_mode, llm_provider, run_id, evidence_dir, ledger)
+
+
+@review_app.command("review-plan")
+def review_review_plan_cmd(
+    config: str = _AGENT_OPTS["config"],
+    prompt_for_key: bool = typer.Option(
+        None,
+        "--prompt-for-key/--no-prompt-for-key",
+        help="Securely prompt for a missing API key (default: only on interactive terminals).",
+    ),
+    allow_fallback: bool = typer.Option(
+        False, "--allow-deterministic-fallback", help="Fall back instead of failing on a missing key."
+    ),
+    agent_mode: str = typer.Option("deterministic", "--agent-mode"),
+    llm_provider: str = _AGENT_OPTS["llm_provider"],
+    run_id: str = _AGENT_OPTS["run_id"],
+    evidence_dir: str = _AGENT_OPTS["evidence_dir"],
+    ledger: str = _AGENT_OPTS["ledger"],
+) -> None:
+    """Review plan for a stored run."""
+    review_plan_cmd(config, prompt_for_key, allow_fallback, agent_mode, llm_provider, run_id, evidence_dir, ledger)
+
+
+@review_app.command("suggest-tests")
+def review_suggest_tests_cmd(
+    config: str = _AGENT_OPTS["config"],
+    prompt_for_key: bool = typer.Option(
+        None,
+        "--prompt-for-key/--no-prompt-for-key",
+        help="Securely prompt for a missing API key (default: only on interactive terminals).",
+    ),
+    allow_fallback: bool = typer.Option(
+        False, "--allow-deterministic-fallback", help="Fall back instead of failing on a missing key."
+    ),
+    agent_mode: str = typer.Option("deterministic", "--agent-mode"),
+    llm_provider: str = _AGENT_OPTS["llm_provider"],
+    run_id: str = _AGENT_OPTS["run_id"],
+    evidence_dir: str = _AGENT_OPTS["evidence_dir"],
+    ledger: str = _AGENT_OPTS["ledger"],
+) -> None:
+    """Suggested next validation tests for a stored run."""
+    suggest_tests_cmd(config, prompt_for_key, allow_fallback, agent_mode, llm_provider, run_id, evidence_dir, ledger)
+
+
+@review_app.command("challenge-findings")
+def review_challenge_findings_cmd(
+    config: str = _AGENT_OPTS["config"],
+    prompt_for_key: bool = typer.Option(
+        None,
+        "--prompt-for-key/--no-prompt-for-key",
+        help="Securely prompt for a missing API key (default: only on interactive terminals).",
+    ),
+    allow_fallback: bool = typer.Option(
+        False, "--allow-deterministic-fallback", help="Fall back instead of failing on a missing key."
+    ),
+    agent_mode: str = typer.Option("deterministic", "--agent-mode"),
+    llm_provider: str = _AGENT_OPTS["llm_provider"],
+    run_id: str = _AGENT_OPTS["run_id"],
+    evidence_dir: str = _AGENT_OPTS["evidence_dir"],
+    ledger: str = _AGENT_OPTS["ledger"],
+) -> None:
+    """Adversarial challenge memo for a stored run."""
+    challenge_findings_cmd(config, prompt_for_key, allow_fallback, agent_mode, llm_provider, run_id, evidence_dir, ledger)
+
+
+@review_app.command("signoff")
+def review_signoff_cmd(
+    config: str = _AGENT_OPTS["config"],
+    prompt_for_key: bool = typer.Option(
+        None,
+        "--prompt-for-key/--no-prompt-for-key",
+        help="Securely prompt for a missing API key (default: only on interactive terminals).",
+    ),
+    allow_fallback: bool = typer.Option(
+        False, "--allow-deterministic-fallback", help="Fall back instead of failing on a missing key."
+    ),
+    agent_mode: str = typer.Option("deterministic", "--agent-mode"),
+    llm_provider: str = _AGENT_OPTS["llm_provider"],
+    run_id: str = _AGENT_OPTS["run_id"],
+    evidence_dir: str = _AGENT_OPTS["evidence_dir"],
+    ledger: str = _AGENT_OPTS["ledger"],
+) -> None:
+    """Governance assessment and sign-off recommendation for a stored run."""
+    signoff_cmd(config, prompt_for_key, allow_fallback, agent_mode, llm_provider, run_id, evidence_dir, ledger)
+
+
+@app.command("verify-live-agents")
+def verify_live_agents(
+    provider: str = typer.Option("openai", help="LLM provider: openai | anthropic")
+) -> None:
+    """Execute live model discovery and Q&A integration tests to verify the release gate."""
+    import os
+    # Load env variables from .env or ~/.env if available
+    for env_path in (".env", os.path.expanduser("~/.env")):
+        if os.path.exists(env_path):
+            with open(env_path) as f:
+                for line in f:
+                    line = line.strip()
+                    if line and not line.startswith("#") and "=" in line:
+                        k, v = line.split("=", 1)
+                        k, v = k.strip(), v.strip()
+                        if v.startswith(('"', "'")) and v.endswith(v[0]):
+                            v = v[1:-1]
+                        if k and v and k not in os.environ:
+                            os.environ[k] = v
+
+    from start.agent_dialogue import AgentContext, ask_agent
+    from start.core.config import LLMConfig
+    from start.providers.llm import get_llm_provider
+    from start.providers.model_discovery import RealProviderModelDiscovery
+    from start.review_session import ReviewSession
+
+    console.print(f"[bold]Starting Live Release-Gate Verification for {provider}...[/bold]")
+    
+    # 1. Discover models
+    discovery = RealProviderModelDiscovery()
+    models = discovery.list_models(provider)
+    if not models:
+        console.print(
+            f"[red]Error: Live model discovery returned no models. "
+            f"Verify {provider.upper()}_API_KEY is correct.[/red]"
+        )
+        raise typer.Exit(code=1)
+        
+    selected_model = models[0]
+    console.print(
+        f"  Live model discovery: PASSED (found {len(models)} models, "
+        f"selected '{selected_model}')"
+    )
+
+    # 2. Resolve LLM provider
+    llm = get_llm_provider(LLMConfig(provider=provider, model=selected_model))
+    if llm.name == "none":
+        console.print("[red]Error: Failed to instantiate live LLM provider (returned NoLLMProvider).[/red]")
+        raise typer.Exit(code=1)
+        
+    session = ReviewSession(run_id="SMOKE-TEST")
+
+    # 3. Query ArchitectureReviewAgent
+    q1 = (
+        "Why is LSTM appropriate for a 600-row tabular multiclass dataset "
+        "when no temporal sequence structure was detected? "
+        "Compare it with MLP, XGBoost and Wide & Deep."
+    )
+    ctx1 = AgentContext(
+        agent="ArchitectureReviewAgent",
+        recommendation="lstm",
+        reason="LSTM was chosen by wizard.",
+        risk_if_ignored="Potential suboptimal performance.",
+        alternatives=[{"family": "mlp"}, {"family": "xgboost"}, {"family": "wide_deep"}],
+        dataset_summary="600 rows x 23 cols",
+        checkpoint="architecture",
+        business_context="Robust generalization and explainability",
+        reviewer_clarification="Compare with other architectures",
+        task_type="multiclass_classification",
+        model_name="lstm",
+    )
+    
+    console.print(f"\n[bold]Querying ArchitectureReviewAgent with '{selected_model}'...[/bold]")
+    ex1 = ask_agent("ArchitectureReviewAgent", q1, ctx1, session, llm=llm, llm_connected=True)
+    
+    ans1 = ex1.answer.strip()
+    response_id1 = getattr(llm, "last_response_id", "")
+    latency1 = getattr(llm, "last_latency_seconds", 0.0)
+    in_tokens1 = getattr(llm, "last_input_tokens", 0)
+    out_tokens1 = getattr(llm, "last_output_tokens", 0)
+
+    console.print(f"  [cyan]Answer:[/cyan]\n{ans1}\n")
+    console.print("  [cyan]Telemetry:[/cyan]")
+    console.print(f"    Response ID : {response_id1}")
+    console.print(f"    Latency     : {latency1:.4f}s")
+    console.print(f"    Tokens      : {in_tokens1} (in) / {out_tokens1} (out)")
+
+    # Assertions
+    if not ans1 or ans1 == "Deterministic answer fallback":
+        console.print("[red]Error: ArchitectureReviewAgent answer is empty or fallback.[/red]")
+        raise typer.Exit(code=1)
+    if not response_id1:
+        console.print("[red]Error: Response ID is empty.[/red]")
+        raise typer.Exit(code=1)
+    if latency1 <= 0:
+        console.print("[red]Error: Measured latency is not positive.[/red]")
+        raise typer.Exit(code=1)
+    if in_tokens1 <= 0 or out_tokens1 <= 0:
+        console.print("[red]Error: Token counts are zero.[/red]")
+        raise typer.Exit(code=1)
+
+    # 4. Query FeatureEngineeringAgent
+    q2 = (
+        "Why is median imputation preferable to KNN or MICE when two columns "
+        "have approximately 4.3% missingness? State assumptions and trade-offs."
+    )
+    ctx2 = AgentContext(
+        agent="FeatureEngineeringAgent",
+        recommendation="median imputation",
+        reason="Low missingness fraction.",
+        risk_if_ignored="Missingness can cause downstream issues.",
+        alternatives=None,
+        dataset_summary="600 rows x 23 cols",
+        checkpoint="fe",
+        business_context="Imputation selection validation",
+        reviewer_clarification="State assumptions and trade-offs",
+        task_type="multiclass_classification",
+        model_name="lstm",
+    )
+
+    console.print(f"\n[bold]Querying FeatureEngineeringAgent with '{selected_model}'...[/bold]")
+    ex2 = ask_agent("FeatureEngineeringAgent", q2, ctx2, session, llm=llm, llm_connected=True)
+
+    ans2 = ex2.answer.strip()
+    response_id2 = getattr(llm, "last_response_id", "")
+    latency2 = getattr(llm, "last_latency_seconds", 0.0)
+    in_tokens2 = getattr(llm, "last_input_tokens", 0)
+    out_tokens2 = getattr(llm, "last_output_tokens", 0)
+
+    console.print(f"  [cyan]Answer:[/cyan]\n{ans2}\n")
+    console.print("  [cyan]Telemetry:[/cyan]")
+    console.print(f"    Response ID : {response_id2}")
+    console.print(f"    Latency     : {latency2:.4f}s")
+    console.print(f"    Tokens      : {in_tokens2} (in) / {out_tokens2} (out)")
+
+    # Assertions
+    if not ans2 or ans2 == "Deterministic answer fallback":
+        console.print("[red]Error: FeatureEngineeringAgent answer is empty or fallback.[/red]")
+        raise typer.Exit(code=1)
+    if not response_id2:
+        console.print("[red]Error: Response ID is empty.[/red]")
+        raise typer.Exit(code=1)
+    if latency2 <= 0:
+        console.print("[red]Error: Measured latency is not positive.[/red]")
+        raise typer.Exit(code=1)
+    if in_tokens2 <= 0 or out_tokens2 <= 0:
+        console.print("[red]Error: Token counts are zero.[/red]")
+        raise typer.Exit(code=1)
+
+    console.print(
+        f"\n[bold green]RELEASE GATE VERIFICATION PASSED for "
+        f"{provider.upper()} ({selected_model})[/bold green]"
+    )
+
