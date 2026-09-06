@@ -1,3 +1,4 @@
 {
-  "turnstile_site_key": "0x4AAAAAAEmVUvpWG3GKAoQc"
+  "turnstile_site_key": "0x4AAAAAAEmVUvpWG3GKAoQc",
+  "model_base_url": "https://origin.example.com/webllm-models/SmolLM2-1.7B-Instruct-q4f16_1-MLC"
 }
