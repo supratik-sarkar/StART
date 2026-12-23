@@ -65,6 +65,23 @@ jobs:
       - name: Installer dry-run must work offline
         run: python scripts/bootstrap.py --dry-run --profile minimal
 
+  quick-start:
+    name: quick start (py${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: The command from the README
+        run: make demo
+
   packaging:
     name: packaging contract
     runs-on: ubuntu-latest
@@ -112,8 +129,12 @@ jobs:
         # Blocking, and configured only in pyproject.toml. A violation fails the pull
         # request instead of surfacing later in a scheduled run.
         run: ruff check src tests scripts
-      - name: Type check
-        run: mypy || true
+      - name: Type check (evidence, seals, checks core and the demo)
+        # The rest of the package still has type errors. Add a path here once it is clean.
+        run: >-
+          mypy --follow-imports=silent src/start/demo.py src/start/evidence
+          src/start/attestation src/start/risk src/start/core
+          src/start/agents/legacy_governance.py
       - name: Compile all sources
         run: python -m compileall -q src scripts
       - name: Fast hermetic core tests
