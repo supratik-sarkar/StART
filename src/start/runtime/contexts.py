@@ -210,11 +210,11 @@ _CANONICAL_CONTEXT_SPECS: dict[str, ExecutionContextSpec] = {
     ),
     "synthetic_aml_imbalanced": ExecutionContextSpec(
         id="synthetic_aml_imbalanced",
-        label="Synthetic AML & Transaction Monitoring Imbalance Benchmark",
+        label="Synthetic Fraud Transaction Imbalance Benchmark",
         kind="dataset",
         description=(
             "Seeded transaction monitoring benchmark with 5.5% minority fraud prevalence "
-            "for class imbalance and AML anomaly modeling."
+            "for class imbalance and anomaly modeling."
         ),
         provenance="start.data.synthetic.generate_synthetic_transactions",
         shape="1,000 × 12",

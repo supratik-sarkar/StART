@@ -3,7 +3,7 @@
 Two trust domains that must never cross:
 
     PUBLIC   - openai, anthropic, grok  (public SaaS LLM APIs)
-    PRIVATE  - enterprise_llm_gateway   (a firm's internal gateway, isolated in
+    PRIVATE  - enterprise_llm_gateway   (an internal gateway, isolated in
                src/start/enterprise/)
 
 Enforced invariants:

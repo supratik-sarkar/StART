@@ -4,9 +4,9 @@ The single largest design mistake in validation tooling is to organise the work
 around *techniques* (AUC, SHAP, PSI) rather than around *questions*. Technique-
 organised tooling only works on the artefacts those techniques accept, which is
 why most of it silently assumes a trained supervised model with labelled
-outcomes — an assumption that fails for the majority of what actually sits on a
-bank's model inventory: pricing formulas, rules engines, vendor black boxes,
-end-user spreadsheets, expert-judgment overlays, and now LLM systems.
+outcomes — an assumption that fails for much of what people actually rely on:
+formulas, rules engines, third-party black boxes, spreadsheets, expert judgement
+and language-model systems.
 
 A dimension here is a *question a reviewer must be able to answer*, expressed
 independently of how it gets answered:
@@ -15,7 +15,7 @@ independently of how it gets answered:
 
 is a question. ``roc_auc`` is one way to answer it for one class of artefact.
 Separating the two is what lets the same review machinery run over a logistic
-scorecard, a Monte-Carlo VaR engine, an AML rules tree, and a GenAI summariser
+scorecard, a Monte-Carlo VaR engine, a rules tree, and a GenAI summariser
 without any of them being a special case.
 
 Each dimension declares the *capabilities* an artefact must have for the

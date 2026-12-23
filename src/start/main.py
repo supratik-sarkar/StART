@@ -175,7 +175,7 @@ def run_interactive_setup_wizard() -> dict[str, Any]:
         print("  [4] CNN")
         print("  [5] GRU")
         print("  [6] Bi-LSTM")
-        print("  [7] Graph Neural Network (GCN/GAT for relational networks and AML tracking)")
+        print("  [7] Graph Neural Network (GCN/GAT for relational data)")
         print("  [8] Wide & Deep / Deep & Cross Network (DCN for automated tabular feature interactions)")
         model_choice = input("Select architecture [default: 1]: ").strip() or "1"
         model_map = {

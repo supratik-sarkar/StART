@@ -68,7 +68,7 @@ def test_the_catalogue_covers_more_than_machine_learning() -> None:
         "vendor_model",
     }
     assert non_ml <= kinds, f"missing non-ML object kinds: {non_ml - kinds}"
-    assert len(stripe_ids()) >= 10, "the stripe taxonomy should span a bank, not one desk"
+    assert len(stripe_ids()) >= 10, "the stripe taxonomy should span many kinds of model, not one"
 
 
 # --------------------------------------------------------------------------- #

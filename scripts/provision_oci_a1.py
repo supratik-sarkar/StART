@@ -261,7 +261,7 @@ def main():
         "public_ip": public_ip,
         "availability_domain": ad_name,
         "region": "ap-mumbai-1",
-        "tenancy": "supratiksarkar",
+        "tenancy": "<your tenancy name>",
         "ssh_user": "ubuntu" if "ubuntu" in target_image.display_name.lower() else "opc",
         "sslip_domain": f"{public_ip}.sslip.io"
     }

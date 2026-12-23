@@ -509,8 +509,8 @@ def run_interactive_review(cfg: ReviewConfig) -> Any:
 
         preset_details = {
             "A": {
-                "name": "Synthetic Anomaly Detection & Transaction Monitoring",
-                "source": "Synthetic AML Profile Generator (imbalanced)",
+                "name": "Synthetic fraud transactions",
+                "source": "Synthetic transaction generator (imbalanced)",
                 "url": "synthetic (locally generated)",
             },
             "B": {
@@ -532,7 +532,7 @@ def run_interactive_review(cfg: ReviewConfig) -> Any:
         details = preset_details.get(
             preset_key,
             {
-                "name": "Synthetic AML / Transaction Monitoring (Default)",
+                "name": "Synthetic fraud transactions (default)",
                 "source": "Synthetic Transaction Generator",
                 "url": "synthetic (locally generated)",
             },

@@ -1,6 +1,6 @@
 """Synthetic transaction generator (Workstream B1).
 
-Generates a realistic, parameterized tabular transaction dataset with AML/fraud
+Generates a realistic, parameterized tabular transaction dataset with fraud
 characteristics for reproducible local demonstrations without external network
 downloads or credentials.
 

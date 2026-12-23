@@ -61,7 +61,7 @@ def list_synthetic_profiles() -> APIResponseEnvelope:
     profiles = [
         {
             "profile_id": "institutional_credit_v1",
-            "name": "Predictive ML — Institutional Credit & Classification",
+            "name": "Predictive ML — Classification",
             "domain": "predictive",
             "version": "1.0.0",
             "description": (

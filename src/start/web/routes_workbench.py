@@ -505,7 +505,7 @@ def get_capability_manifest() -> dict[str, Any]:
                 "training_telemetry": ["loss_curves", "lr_schedulers", "early_stopping", "gradient_norms"],
             },
             "fraud_anomaly": {
-                "name": "Fraud, Anomaly & AML Monitoring",
+                "name": "Fraud & Anomaly Detection",
                 "workflow_id": "fraud_anomaly_aml",
                 "executable_techniques": ["supervised_fraud_classification"],
                 "cost_optimization": ["financial_loss_matrix", "threshold_scanning"],
@@ -585,10 +585,10 @@ def get_capability_manifest() -> dict[str, Any]:
                 "activation_requirements": "Ray cluster client adapter and remote object store bridge.",
             },
             {
-                "capability": "Unsupervised Outlier Detectors & Graph AML Pipelines",
+                "capability": "Unsupervised Outlier Detectors & Graph Pipelines",
                 "domain": "fraud_anomaly",
                 "status": "DEFERRED",
-                "rationale": "Isolation Forest, One-Class SVM, LOF, deep autoencoders, and Graph AML are architectural specifications deferred for future release; supervised fraud classification with class weighting is currently supported.",
+                "rationale": "Isolation Forest, One-Class SVM, LOF, deep autoencoders, and graph models are architectural specifications deferred for future release; supervised fraud classification with class weighting is currently supported.",
                 "activation_requirements": "Dedicated unsupervised anomaly scoring and graph network engine.",
             },
             {

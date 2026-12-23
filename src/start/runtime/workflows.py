@@ -672,7 +672,7 @@ def _build_canonical_workflow_specs() -> dict[str, WorkflowExecutionSpec]:
         ),
         "fraud_anomaly_aml": WorkflowExecutionSpec(
             workflow_id="fraud_anomaly_aml",
-            label="Fraud, Anomaly & AML Monitoring",
+            label="Fraud & Anomaly Detection",
             category="ml",
             enabled=True,
             disabled_reason=None,

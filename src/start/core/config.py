@@ -167,7 +167,7 @@ class GovernanceConfig(BaseModel):
     ``max_ece`` is the expected-calibration-error threshold above which the
     calibration factor is flagged as a concern at sign-off. The default of 0.10
     is a reasonable starting point, not a fixed constant — adjust it to the
-    model and the firm's risk appetite.
+    model and the thresholds in use.
     """
 
     max_ece: float = 0.10

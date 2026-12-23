@@ -94,7 +94,7 @@ _SCENARIOS: dict[str, ScenarioSpec] = {
     ),
     "synthetic_aml_imbalanced": ScenarioSpec(
         id="synthetic_aml_imbalanced",
-        label="Synthetic AML / Fraud Transaction Monitoring",
+        label="Synthetic Fraud Transactions",
         domain="predictive_ml",
         classification=ScenarioClassification.SUPPORTED_DATA_SCENARIO,
         compatible_context_id="institutional_credit_v1",
@@ -108,7 +108,7 @@ _SCENARIOS: dict[str, ScenarioSpec] = {
         applicable_tests_count=27,
         generator_identity="start.data.synthetic.generate_synthetic_transactions",
         seed=42,
-        description="Seeded financial transaction dataset with realistic AML patterns and 5.5% fraud prevalence.",
+        description="Seeded financial transaction dataset with realistic patterns and 5.5% fraud prevalence.",
         provenance_note="Data scenario generated locally via generate_synthetic_transactions. Maps to institutional_credit_v1.",
     ),
     "synthetic_leakage_proxy": ScenarioSpec(

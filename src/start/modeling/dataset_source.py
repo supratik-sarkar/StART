@@ -143,7 +143,7 @@ def describe_custom_dataset(
 def describe_synthetic_dataset(df: pd.DataFrame, target_column: str = "is_fraud") -> DatasetSource:
     return DatasetSource(
         kind="synthetic",
-        name="StART Synthetic AML / Fraud Transaction Cohort",
+        name="StART Synthetic Fraud Transaction Cohort",
         n_rows=len(df),
         n_columns=df.shape[1],
         target_column=target_column,
@@ -153,7 +153,7 @@ def describe_synthetic_dataset(df: pd.DataFrame, target_column: str = "is_fraud"
             "and proxy characteristics for realistic fraud detection review."
         ),
         task_suitability=(
-            "Binary classification (AML auto-decline and fraud risk scoring); "
+            "Binary classification (fraud detection); "
             "generated locally with no external source or credentials."
         ),
         loading_route="start.data.synthetic.generate_synthetic_transactions",

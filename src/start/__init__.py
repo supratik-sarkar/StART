@@ -1,6 +1,6 @@
 """StART — Standardized Agentic Reusable Tests.
 
-A risk-stripe-agnostic review platform:
+Checks a model and keeps the evidence:
 
     deterministic engines compute  ->  agents reason  ->  evidence proves
                                                        ->  seals attest

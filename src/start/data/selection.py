@@ -4,12 +4,12 @@ The bug this module exists to remove
 ------------------------------------
 
 The wizard used to load a DataFrame, throw it away, and hand the caller a
-*display label* — ``"Synthetic: AML / Transaction Monitoring"``. The caller then
+*display label* — ``"Synthetic: Fraud / Transactions"``. The caller then
 tried to recover a file path from it::
 
     data = None if "Built-In" in dataset_vector else dataset_vector.split(": ", 1)[1]
 
-which produced ``data_path="AML / Transaction Monitoring"`` and aborted the run
+which produced ``data_path="Fraud / Transactions"`` and aborted the run
 with ``ValueError: Unsupported tabular format ''``. Every dataset option failed,
 because none of the new labels happened to contain the substring ``"Built-In"``.
 
@@ -26,7 +26,7 @@ Provenance is part of the contract
 
 Where data came from is a reviewable fact, not decoration. A pre-flight panel
 that names one source while citing another is a defect, and the previous build
-shipped exactly that: a panel reading "Synthetic AML Profile Generator" beside a
+shipped exactly that: a panel reading "Synthetic Transaction Generator" beside a
 UCI breast-cancer URL, over breast-cancer data relabelled as fraud.
 
 :meth:`DatasetSelection.provenance_dict` is what goes in the evidence chain and
@@ -223,7 +223,7 @@ def select_synthetic(
 
     return DatasetSelection(
         kind=DatasetKind.SYNTHETIC,
-        display_name="Synthetic — AML / transaction monitoring",
+        display_name="Synthetic — fraud / transactions",
         frame=frame,
         source_reference="generated locally; no external source",
         licence_note="not applicable (generated)",
@@ -401,7 +401,7 @@ def select_temporal_sequence(
 # --------------------------------------------------------------------------- #
 #: (key, menu text). The key is what the code branches on; the text is display.
 WIZARD_OPTIONS: tuple[tuple[str, str], ...] = (
-    ("1", "Synthetic AML / fraud transactions (default; generated locally, no download)"),
+    ("1", "Synthetic fraud transactions (default; generated locally, no download)"),
     ("2", "UCI Statlog German Credit (public benchmark; documented 5:1 cost matrix)"),
     ("3", "Fannie Mae single-family loan performance (you supply the file)"),
     ("4", "Custom local dataset (CSV, Parquet, TSV, JSON)"),

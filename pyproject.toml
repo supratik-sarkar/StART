@@ -20,7 +20,7 @@ build-backend = "hatchling.build"
 [project]
 name = "start-mrt"
 version = "6.0.2"
-description = "StART: risk-stripe-agnostic agentic review platform — deterministic engines compute, agents reason, evidence proves, seals attest."
+description = "Check a machine-learning model and keep a tamper-evident record of every result."
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "Apache-2.0" }
@@ -30,8 +30,8 @@ keywords = [
   "ai-agents",
   "validation",
   "agentic",
-  "governance",
-  "audit",
+  "reproducibility",
+  "data-leakage",
   "evidence",
   "attestation",
   "mlops",
@@ -39,12 +39,11 @@ keywords = [
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",
-  "Intended Audience :: Financial and Insurance Industry",
+  "Intended Audience :: Science/Research",
   "License :: OSI Approved :: Apache Software License",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
-  "Topic :: Office/Business :: Financial",
 ]
 
 # Core stays deliberately small. Every heavy stack lives in an extra, and the
