@@ -1,5 +1,5 @@
 [Unit]
-Description=StART v6.0.2 Institutional Model Validation Web Service
+Description=StART v6.0.2 Model Review Web Service
 After=network.target
 
 [Service]

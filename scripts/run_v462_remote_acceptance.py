@@ -29,6 +29,7 @@ Product-Truth Closure Acceptance Gates:
 from __future__ import annotations
 
 import json
+import os
 import socket
 import time
 import urllib.error
@@ -45,8 +46,8 @@ OUTPUT_DIR = ROOT / "start_output" / "v462_remote_release"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 GATEWAY_URL = "https://start-mrt-gateway.sapman.workers.dev"
-ORACLE_ORIGIN_URL = "https://origin.example.com"
-ORACLE_IP = "203.0.113.10"
+ORACLE_ORIGIN_URL = os.environ.get("START_ORACLE_ORIGIN", "https://origin.example.com")
+ORACLE_IP = os.environ.get("START_ORACLE_PUBLIC_IP", "203.0.113.10")
 
 # Cryptographic acceptance evidence map
 EVIDENCE_MAP: dict[str, dict[str, Any]] = {}
@@ -191,7 +192,7 @@ def main() -> None:
         "ORIGIN_HMAC_FAIL_CLOSED",
         hmac_fail_closed_code in (401, 403),
         f"Direct unauthenticated POST to Oracle origin rejected with HTTP {hmac_fail_closed_code}",
-        "POST https://origin.example.com/api/v1/runs/start (missing HMAC)",
+        f"POST {ORACLE_ORIGIN_URL}/api/v1/runs/start (missing HMAC)",
     )
 
     replay_headers = {
@@ -208,7 +209,7 @@ def main() -> None:
         "ORIGIN_REPLAY_REJECTED",
         replay_code in (401, 403),
         f"Stale/replayed HMAC signature probe rejected with HTTP {replay_code}",
-        "POST https://origin.example.com/api/v1/runs/start (replayed nonce)",
+        f"POST {ORACLE_ORIGIN_URL}/api/v1/runs/start (replayed nonce)",
     )
 
     # 2.4 Turnstile Dummy Token Rejection in Production

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 import socket
 import ssl
 import time
@@ -20,8 +21,8 @@ OUTPUT_DIR = ROOT / "start_output" / "v462_remote_release"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 GATEWAY_URL = "https://start-mrt-gateway.sapman.workers.dev"
-ORACLE_ORIGIN = "https://origin.example.com"
-ORACLE_IP = "203.0.113.10"
+ORACLE_ORIGIN = os.environ.get("START_ORACLE_ORIGIN", "https://origin.example.com")
+ORACLE_IP = os.environ.get("START_ORACLE_PUBLIC_IP", "203.0.113.10")
 
 FINAL_GATES: dict[str, dict[str, Any]] = {}
 
@@ -78,7 +79,7 @@ def main() -> None:
 
     # 2. ORACLE_TLS & UVICORN_BIND & PUBLIC_TCP_8000
     ctx = ssl.create_default_context()
-    with ctx.wrap_socket(socket.socket(), server_hostname="origin.example.com") as s:
+    with ctx.wrap_socket(socket.socket(), server_hostname=ORACLE_ORIGIN.removeprefix("https://")) as s:
         s.connect((ORACLE_IP, 443))
         cert = s.getpeercert()
         assert cert, "TLS cert invalid"
@@ -86,8 +87,8 @@ def main() -> None:
         "ORACLE_TLS",
         "PASS",
         "Oracle origin presents valid Let's Encrypt TLS certificate on port 443",
-        "TLS Certificate Verified (origin.example.com)",
-        ["/etc/letsencrypt/live/origin.example.com"],
+        f"TLS Certificate Verified ({ORACLE_ORIGIN})",
+        [f"/etc/letsencrypt/live/{ORACLE_ORIGIN.removeprefix('https://')}"],
         "TLS Handshake",
     )
 
@@ -103,7 +104,7 @@ def main() -> None:
         "Direct public TCP connection to backend port 8000 is closed/refused",
         f"connect_ex status={p8000_res} (Closed)",
         ["Oracle security list"],
-        "socket.connect_ex(203.0.113.10:8000)",
+        f"socket.connect_ex({ORACLE_IP}:8000)",
     )
 
     record_gate(

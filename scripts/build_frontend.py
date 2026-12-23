@@ -44,6 +44,13 @@ def build_frontend() -> None:
     env["VITE_START_ADAPTER"] = os.environ.get("VITE_START_ADAPTER", "public")
     
     model_base = os.environ.get("VITE_START_MODEL_BASE") or config.get("model_base_url")
+    if model_base and "origin.example.com" in model_base:
+        print(
+            "ERROR: model_base_url still points at the placeholder host. "
+            "Set VITE_START_MODEL_BASE to your model mirror, or to https://huggingface.co/mlc-ai.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
     if model_base:
         print(f"Public Model Base URL configured: {model_base}")
         env["VITE_START_MODEL_BASE"] = model_base

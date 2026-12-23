@@ -33,8 +33,8 @@ def main():
     parser = argparse.ArgumentParser(description="Deploy StART backend to Oracle Cloud ARM64")
     parser.add_argument(
         "--ip",
-        default=os.environ.get("START_ORACLE_PUBLIC_IP", "203.0.113.10"),
-        help="Target Oracle Instance Public IP (default: START_ORACLE_PUBLIC_IP or 203.0.113.10)"
+        default=os.environ.get("START_ORACLE_PUBLIC_IP", ""),
+        help="Target Oracle Instance Public IP (default: START_ORACLE_PUBLIC_IP; required)"
     )
     parser.add_argument(
         "--domain",

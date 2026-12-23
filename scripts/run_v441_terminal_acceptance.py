@@ -80,7 +80,7 @@ def run_acceptance() -> int:
     record_console.print()
     record_console.print(
         Panel(
-            "[bold white]StART v4.4.1 — Institutional Model Risk & AI-Engineering Platform[/bold white]\n"
+            "[bold white]StART v4.4.1 — Model Review & AI-Engineering Platform[/bold white]\n"
             "[dim cyan]Mode: OFFLINE_DEMO_REVIEWER | 100% Deterministic & Private-Safe | Zero Data Egress[/dim cyan]",
             border_style="cyan",
             title="[bold green]✦ StART AUDIT HARNESS ✦[/bold green]",
@@ -260,7 +260,7 @@ def run_acceptance() -> int:
 
     # Section Presence Assertions
     required_sections = [
-        "StART v4.4.1 — Institutional Model Risk & AI-Engineering Platform",
+        "StART v4.4.1 — Model Review & AI-Engineering Platform",
         "System Architecture & Capability Registry",
         "Data Ingestion, Quality & Preprocessing Pipeline",
         "Deep Learning Model Architecture & Parameter Specification",

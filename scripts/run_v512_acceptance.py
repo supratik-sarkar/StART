@@ -63,7 +63,7 @@ OUTPUT_DIR = ROOT / "start_output" / "v512_release"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 PUBLIC_GATEWAY = "https://start-mrt-gateway.sapman.workers.dev"
-EXPECTED_MODEL_HOST = "origin.example.com"
+EXPECTED_MODEL_HOST = os.environ.get("START_ORACLE_ORIGIN", "https://origin.example.com").removeprefix("https://")
 
 RESULTS: dict[str, Any] = {}
 

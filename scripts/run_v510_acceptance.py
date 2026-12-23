@@ -32,8 +32,8 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 DIST_DIR = ROOT / "webapp" / "dist"
 
 PUBLIC_GATEWAY = "https://start-mrt-gateway.sapman.workers.dev"
-ORACLE_ORIGIN = "https://origin.example.com"
-EXPECTED_MODEL_HOST = "https://origin.example.com/webllm-models/SmolLM2-1.7B-Instruct-q4f16_1-MLC"
+ORACLE_ORIGIN = os.environ.get("START_ORACLE_ORIGIN", "https://origin.example.com")
+EXPECTED_MODEL_HOST = f"{ORACLE_ORIGIN}/webllm-models/SmolLM2-1.7B-Instruct-q4f16_1-MLC"
 
 RESULTS: dict[str, Any] = {}
 
@@ -201,7 +201,7 @@ def verify_deployment_and_hashes() -> None:
     # Probe remote Oracle backend digest
     ssh_key = os.path.expanduser("~/.ssh/id_ed25519_start_oci")
     remote_cmd = (
-        f"ssh -o StrictHostKeyChecking=no -i {ssh_key} ubuntu@203.0.113.10 "
+        f"ssh -o StrictHostKeyChecking=no -i {ssh_key} ubuntu@{os.environ.get('START_ORACLE_PUBLIC_IP', '203.0.113.10')} "
         "'cd /opt/start && .venv-start/bin/python scripts/build_v510_release_manifest.py'"
     )
     remote_out = subprocess.check_output(remote_cmd, shell=True, text=True)

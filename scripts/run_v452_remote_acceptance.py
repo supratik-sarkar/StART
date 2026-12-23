@@ -3,7 +3,7 @@
 
 Validates the live zero-cost deployment:
 1. Public Cloudflare Worker Gateway: https://start-mrt-gateway.sapman.workers.dev
-2. Oracle Cloud ARM64 Origin: https://origin.example.com (with TLS & HMAC)
+2. Oracle Cloud ARM64 Origin: START_ORACLE_ORIGIN (with TLS & HMAC)
 3. Hugging Face Static Space: https://huggingface.co/spaces/sapman/start-mrt
 4. Zero-Mac Dependency Proof (0 localhost services)
 5. Real browser DOM & WebLLM inspection via Playwright
@@ -11,6 +11,7 @@ Validates the live zero-cost deployment:
 """
 
 import json
+import os
 import time
 import urllib.error
 import urllib.request
@@ -23,7 +24,7 @@ OUTPUT_DIR = ROOT / "start_output" / "v452_remote_release"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 GATEWAY_URL = "https://start-mrt-gateway.sapman.workers.dev"
-ORACLE_ORIGIN_URL = "https://origin.example.com"
+ORACLE_ORIGIN_URL = os.environ.get("START_ORACLE_ORIGIN", "https://origin.example.com")
 HF_SPACE_URL = "https://sapman-start-mrt.hf.space"
 
 def http_get_json(url: str, timeout: float = 60.0) -> dict:

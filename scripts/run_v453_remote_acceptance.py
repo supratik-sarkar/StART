@@ -3,7 +3,7 @@
 
 Validates the complete hardened zero-cost deployment:
 1. Public Cloudflare Worker Gateway: https://start-mrt-gateway.sapman.workers.dev
-2. Oracle Cloud ARM64 Origin: https://origin.example.com (with TLS & Rotated HMAC)
+2. Oracle Cloud ARM64 Origin: START_ORACLE_ORIGIN (with TLS & Rotated HMAC)
 3. Hugging Face Static Space Direct Mirror: https://sapman-start-mrt.static.hf.space/index.html
 4. Oracle Port 8000 Unreachable Proof
 5. Origin HMAC Rotation, Freshness & Replay Attack Prevention (Fail Closed)
@@ -34,9 +34,9 @@ OUTPUT_DIR = ROOT / "start_output" / "v453_remote_release"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 GATEWAY_URL = "https://start-mrt-gateway.sapman.workers.dev"
-ORACLE_ORIGIN_URL = "https://origin.example.com"
+ORACLE_ORIGIN_URL = os.environ.get("START_ORACLE_ORIGIN", "https://origin.example.com")
 HF_DIRECT_URL = "https://sapman-start-mrt.static.hf.space/index.html"
-ORACLE_IP = "203.0.113.10"
+ORACLE_IP = os.environ.get("START_ORACLE_PUBLIC_IP", "203.0.113.10")
 
 def http_get_json(url: str, timeout: float = 60.0, headers: dict = None) -> dict:
     req_headers = {"User-Agent": "StART-Remote-Acceptance-v453"}
@@ -425,7 +425,7 @@ def main():
             if any(host in u for host in ["api.openai.com", "api.anthropic.com", "generativelanguage.googleapis.com"]):
                 review_content_leaks.append(u)
             if r["post_data"] and ("portfolio" in r["post_data"].lower() or "ev-mkt" in r["post_data"].lower()):
-                if "203.0.113.10" not in u and "workers.dev" not in u:
+                if ORACLE_IP not in u and "workers.dev" not in u:
                     review_content_leaks.append(u)
 
         assert len(review_content_leaks) == 0, f"Privacy violation: review content leaked: {review_content_leaks}"

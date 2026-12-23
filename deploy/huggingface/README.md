@@ -1,5 +1,5 @@
 ---
-title: StART Institutional Model Risk Workstation
+title: StART Model and Agent Review Workbench
 emoji: ⚡
 colorFrom: blue
 colorTo: indigo
@@ -12,7 +12,7 @@ license: apache-2.0
 
 > **Deterministic Quantitative Engines Compute. AI Agents Reason. Immutable Evidence Proves.**
 
-This is the public static mirror of the StART Institutional Model Risk Management & Validation Workstation.
+This is the public static mirror of the StART model and agent review workbench.
 
 - **Primary Gateway**: [https://start-mrt.org](https://start-mrt.org)
 - **Architecture**: 79 Deterministic Engines, Browser WebLLM (WebGPU), OPA Governance, Merkle Attestation Seals.

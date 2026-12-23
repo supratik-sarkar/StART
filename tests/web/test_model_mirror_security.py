@@ -1,11 +1,31 @@
-"""Deterministic Security & Integrity Suite for Oracle WebLLM Model Mirror."""
+"""Security and integrity checks for the WebLLM model mirror.
+
+Everything except the manifest check talks to a deployed server. Name it with
+``START_ORACLE_ORIGIN=https://your-origin`` and run ``pytest -m network``.
+"""
 
 import json
+import os
 import urllib.error
 import urllib.request
 from pathlib import Path
 
-ORACLE_MODEL_URL = "https://origin.example.com/webllm-models/SmolLM2-1.7B-Instruct-q4f16_1-MLC"
+import pytest
+
+ORACLE_ORIGIN = os.environ.get("START_ORACLE_ORIGIN", "")
+live_mirror = [
+    pytest.mark.network,
+    pytest.mark.skipif(not ORACLE_ORIGIN, reason="START_ORACLE_ORIGIN is not set"),
+]
+
+
+def needs_live_mirror(test):
+    for mark in live_mirror:
+        test = mark(test)
+    return test
+
+
+ORACLE_MODEL_URL = f"{ORACLE_ORIGIN}/webllm-models/SmolLM2-1.7B-Instruct-q4f16_1-MLC"
 PUBLIC_GATEWAY = "https://start-mrt-gateway.sapman.workers.dev"
 MANIFEST_PATH = Path(__file__).resolve().parent.parent.parent / "deploy" / "oracle" / "webllm_model_manifest.json"
 
@@ -37,6 +57,7 @@ def test_model_manifest_local_integrity():
     assert "params_shard_0.bin" in manifest["files"]
 
 
+@needs_live_mirror
 def test_model_config_http_200():
     """Verify mlc-chat-config.json is served with HTTP 200 and immutable cache header."""
     status, headers, body = http_request(f"{ORACLE_MODEL_URL}/mlc-chat-config.json", method="HEAD")
@@ -45,6 +66,7 @@ def test_model_config_http_200():
     assert "immutable" in cache_control or "max-age" in cache_control
 
 
+@needs_live_mirror
 def test_model_weight_artifact_range_request():
     """Verify weight artifact supports byte range requests without downloading full shard."""
     status, headers, body = http_request(
@@ -57,6 +79,7 @@ def test_model_weight_artifact_range_request():
         assert len(body) == 1024
 
 
+@needs_live_mirror
 def test_model_mirror_cors_allowed_public_app():
     """Verify CORS header matches StART Cloudflare gateway origin."""
     status, headers, _ = http_request(
@@ -68,6 +91,7 @@ def test_model_mirror_cors_allowed_public_app():
     assert headers.get("access-control-allow-origin") == PUBLIC_GATEWAY
 
 
+@needs_live_mirror
 def test_model_mirror_cors_random_origin_not_allowed():
     """Verify arbitrary origins do not receive unrestricted CORS reflection."""
     status, headers, _ = http_request(
@@ -79,30 +103,33 @@ def test_model_mirror_cors_random_origin_not_allowed():
     assert headers.get("access-control-allow-origin") != "https://malicious-site.example.com"
 
 
+@needs_live_mirror
 def test_model_mirror_autoindex_off():
     """Verify directory listing is disabled."""
     status, _, _ = http_request(f"{ORACLE_MODEL_URL}/", method="GET")
     assert status in (403, 404)
 
 
+@needs_live_mirror
 def test_model_mirror_path_traversal_rejected():
     """Verify path traversal outside static model directory is rejected."""
     traversal_urls = [
-        "https://origin.example.com/webllm-models/../etc/passwd",
-        "https://origin.example.com/webllm-models/SmolLM2-1.7B-Instruct-q4f16_1-MLC/../../etc/passwd",
-        "https://origin.example.com/webllm-models/SmolLM2-1.7B-Instruct-q4f16_1-MLC/..%2F..%2Fetc%2Fpasswd",
+        f"{ORACLE_ORIGIN}/webllm-models/../etc/passwd",
+        f"{ORACLE_ORIGIN}/webllm-models/SmolLM2-1.7B-Instruct-q4f16_1-MLC/../../etc/passwd",
+        f"{ORACLE_ORIGIN}/webllm-models/SmolLM2-1.7B-Instruct-q4f16_1-MLC/..%2F..%2Fetc%2Fpasswd",
     ]
     for url in traversal_urls:
         status, _, _ = http_request(url, method="GET")
         assert status in (400, 403, 404, 405)
 
 
+@needs_live_mirror
 def test_model_mirror_private_file_disclosure_prevented():
     """Verify hidden files (.env, .git, etc.) cannot be read from static mirror."""
     hidden_urls = [
-        "https://origin.example.com/webllm-models/.env",
-        "https://origin.example.com/webllm-models/SmolLM2-1.7B-Instruct-q4f16_1-MLC/.env",
-        "https://origin.example.com/webllm-models/SmolLM2-1.7B-Instruct-q4f16_1-MLC/.git/config",
+        f"{ORACLE_ORIGIN}/webllm-models/.env",
+        f"{ORACLE_ORIGIN}/webllm-models/SmolLM2-1.7B-Instruct-q4f16_1-MLC/.env",
+        f"{ORACLE_ORIGIN}/webllm-models/SmolLM2-1.7B-Instruct-q4f16_1-MLC/.git/config",
     ]
     for url in hidden_urls:
         status, _, _ = http_request(url, method="GET")

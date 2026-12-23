@@ -10,5 +10,7 @@ binding = "ASSETS"
 
 # Non-sensitive public environment variables
 [vars]
+# The backend address is not committed. Set it when deploying:
+#   npx wrangler deploy --var ORACLE_ORIGIN_URL:https://your-origin
 ORACLE_ORIGIN_URL = "https://origin.example.com"
 ENVIRONMENT = "production"

@@ -35,8 +35,8 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 DIST_DIR = ROOT / "webapp" / "dist"
 
 PUBLIC_GATEWAY = "https://start-mrt-gateway.sapman.workers.dev"
-ORACLE_ORIGIN = "https://origin.example.com"
-EXPECTED_MODEL_HOST = "https://origin.example.com/webllm-models/SmolLM2-1.7B-Instruct-q4f16_1-MLC"
+ORACLE_ORIGIN = os.environ.get("START_ORACLE_ORIGIN", "https://origin.example.com")
+EXPECTED_MODEL_HOST = f"{ORACLE_ORIGIN}/webllm-models/SmolLM2-1.7B-Instruct-q4f16_1-MLC"
 
 RESULTS: dict[str, Any] = {}
 
