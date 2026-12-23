@@ -135,6 +135,11 @@ class EvidenceLedger(EvidenceProvider):
             f.write(json.dumps(entry, default=str) + "\n")
         return rec
 
+    def head(self) -> str:
+        """Hash of the last entry. Keep it elsewhere to notice a cut or rewritten ledger."""
+        last = self._last_entry()
+        return str(last["entry_hash"]) if last else GENESIS
+
     def __len__(self) -> int:
         if not self.path.exists():
             return 0

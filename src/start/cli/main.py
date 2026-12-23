@@ -208,6 +208,68 @@ def list_tests_cmd(family: str = typer.Option(None, help="Filter by family.")) -
     print(json.dumps(payload, indent=2))  # plain stdout: pipeable JSON
 
 
+@app.command()
+def demo(
+    output_root: str = typer.Option("start_output", help="Folder for the reports and ledger."),
+    pause: float = typer.Option(0.0, help="Seconds to wait between lines."),
+) -> None:
+    """Start here: a model that looks too good, and the evidence that says why. Offline."""
+    from start.demo import run_demo
+
+    result = run_demo(output_root, say=print, pause=pause)
+    if not (result.intact and result.edit_detected):
+        raise typer.Exit(code=1)
+
+
+@app.command()
+def check(
+    data: Path = typer.Argument(..., help="Table to check (csv or parquet)."),
+    target: str = typer.Option(..., help="Column the model predicts."),
+    test: Path | None = typer.Option(None, help="Held-out table. Without it, DATA is split 60/20/20."),
+    score: str | None = typer.Option(None, help="Column with the model's score, if there is one."),
+    output_root: str = typer.Option("start_output", help="Folder for the report and ledger."),
+) -> None:
+    """Check a table for leakage and other data problems. Exit code 1 on a failure or a leak."""
+    from start.connectors import load_local_file
+    from start.core.schemas import Status
+    from start.evidence.ledger import EvidenceLedger
+    from start.orchestration.pipeline import review_dataframes
+    from start.reporting import render_markdown
+
+    for path in (data, test):
+        if path is not None and not path.is_file():
+            raise typer.BadParameter(f"No such file: {path}")
+    train_df = load_local_file(data)
+    test_df = load_local_file(test) if test else None
+    for column in (target, score):
+        if column and column not in train_df.columns:
+            raise typer.BadParameter(f"'{column}' is not a column. Found: {', '.join(train_df.columns)}")
+    config = StartConfig()
+    config.output.root = output_root
+    config.test_families.enabled = ["preprocessing", "supervised"] if score else ["preprocessing"]
+    result = review_dataframes(train_df, test_df, target_column=target, score_column=score, config=config)
+    order = {Status.FAIL: 0, Status.ERROR: 1, Status.WARN: 2}
+    flagged = sorted((r for r in result.evidence if r.status in order), key=lambda r: order[r.status])
+    # Outliers and similar warnings are worth reading but do not have to stop a pipeline.
+    blocking = [r for r in flagged if r.status != Status.WARN or "leakage" in r.test_id]
+    for r in sorted(flagged, key=lambda r: r not in blocking):
+        label = "note" if r not in blocking else r.status.value.upper()
+        print(f"{label:<5} {r.test_name}\n      {r.interpretation}")
+    root = Path(output_root)
+    report = root / f"{result.run_id}.md"
+    report.write_text(render_markdown(result), encoding="utf-8")
+    ledger = EvidenceLedger(root / config.output.ledger_file, root / config.output.evidence_store)
+    skipped = sum(r.status == Status.SKIPPED for r in result.evidence)
+    print(
+        f"\n{len(result.evidence)} checks: {len(blocking)} flagged, "
+        f"{len(flagged) - len(blocking)} notes, {skipped} not applicable"
+    )
+    print(f"Report      {report}")
+    print(f"Final hash  {ledger.head()}")
+    if blocking:
+        raise typer.Exit(code=1)
+
+
 @app.command("propensity-demo")
 def propensity_demo(
     non_interactive: bool = typer.Option(
@@ -704,9 +766,7 @@ def review_callback(
     execution_mode: str = typer.Option(
         "linear", "--execution-mode", help="Execution mode: linear (default) | graph (cyclic remediation)."
     ),
-    trace: str = typer.Option(
-        "off", "--trace", help="Trace mode: off | summary | engineering | debug."
-    ),
+    trace: str = typer.Option("off", "--trace", help="Trace mode: off | summary | engineering | debug."),
 ) -> None:
     """Run the StART model review setup wizard or run a standard non-interactive review."""
     if ctx.invoked_subcommand is not None:
