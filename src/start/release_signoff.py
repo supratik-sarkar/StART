@@ -369,7 +369,7 @@ def render_signoff_rich(decision: SignoffDecision) -> Any:
     )
     panel = Panel(
         f"[bold {vstyle}]{decision.verdict}[/]\n{decision.rationale}",
-        title="[bold]GovernanceSignoffAgent — MRM decision[/bold]",
+        title="[bold]GovernanceSignoffAgent — decision[/bold]",
         border_style=vstyle,
         title_align="left",
     )
@@ -378,7 +378,7 @@ def render_signoff_rich(decision: SignoffDecision) -> Any:
 
 def render_signoff_markdown(decision: SignoffDecision) -> str:
     lines = [
-        "### GovernanceSignoffAgent — MRM decision",
+        "### GovernanceSignoffAgent — decision",
         "",
         f"**Verdict: {decision.verdict}**",
         "",

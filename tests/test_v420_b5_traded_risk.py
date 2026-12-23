@@ -492,7 +492,7 @@ def test_traffic_light_can_be_forced_but_records_inapplicability():
 def test_traffic_light_scope_is_disclaimed():
     blob = " ".join(var_traffic_light(_traffic_ctx(3)).limitations)
     assert "HISTORICAL/CLASSICAL" in blob
-    assert "NOT a complete implementation of the current Basel/FRTB" in blob
+    assert "NOT a complete implementation of current market-risk capital rules" in blob
 
 
 # ==================================================== BRIDGE ==

@@ -265,7 +265,7 @@ def render_dashboard_md(model: DashboardModel) -> str:
         if ms:
             lines += [
                 "",
-                "### MRM Signoff Decision",
+                "### Signoff Decision",
                 "",
                 f"**Verdict: {ms.get('verdict')}**",
                 "",

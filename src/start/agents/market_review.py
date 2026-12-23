@@ -2248,7 +2248,7 @@ class GovernanceAgent(BaseAgent):
         evidence_ids = [r.evidence_id for r in records if r.evidence_id]
 
         self.emit_trace(
-            stage="Governance MRM Sign-Off",
+            stage="Governance Sign-Off",
             progress=100.0,
             status_msg=f"Governance evaluation concluded with verdict {signoff['verdict']}.",
             reasoning_step="Evaluated critic disposition, adversarial challenges, and specialist findings.",

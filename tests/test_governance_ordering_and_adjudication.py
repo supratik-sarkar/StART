@@ -1,7 +1,7 @@
 """Regression tests for governance ordering and adjudication integration.
 
 Verifies that:
-1. Formal MRM governance sign-off must NOT finalize as READY / READY WITH CONDITIONS
+1. Formal governance sign-off must NOT finalize as READY / READY WITH CONDITIONS
    if an unresolved, deferred, or rejected cross-agent collision remains.
 2. An adjudication decision of 'defer' or 'reject_run' produces a BLOCKER factor in evaluate_signoff.
 3. Successfully resolved adjudications ('uphold_a', 'uphold_b', 'reconcile_partial')

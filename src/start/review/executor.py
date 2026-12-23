@@ -1445,7 +1445,7 @@ def run_domain_checkpoints(
         checkpoints.append(
             (
                 "VaR Backtesting & Exception Frequency",
-                "Review empirical VaR exception counts, Kupiec POF test p-value, and Basel traffic light status.",
+                "Review empirical VaR exception counts, Kupiec POF test p-value, and traffic light status.",
                 [
                     "traded_risk.var_historical_simulation",
                     "traded_risk.var_parametric_gaussian",

@@ -2,7 +2,7 @@
 """Non-interactive Institutional Showcase for StART Gate 3.
 
 Demonstrates end-to-end institutional portfolio optimization, constrained allocation,
-adversarial challenges, evidence bridging, cryptographic artifact generation, and formal MRM governance sign-off.
+adversarial challenges, evidence bridging, cryptographic artifact generation, and formal governance sign-off.
 
 Outputs:
 - start_output/gate3_showcase/
@@ -320,7 +320,7 @@ def run_gate3_showcase(output_dir: Path | str | None = None) -> dict[str, Any]:
     artifact_records.append(art_comp)
     print(f"✓ Comparative Matrix evaluated across {len(comp_res.methods)} methods.")
 
-    # 11. Specialist Agent Orchestration & Formal MRM Governance Sign-Off
+    # 11. Specialist Agent Orchestration & Formal Governance Sign-Off
     director = MarketReviewDirectorAgent()
     agent_ctx = {
         "evidence_records": evidence_records,

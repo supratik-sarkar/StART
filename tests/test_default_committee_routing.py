@@ -92,7 +92,7 @@ def test_default_flow_uses_evidence_weighted_signoff(tmp_path):
         app,
         ["review", "--non-interactive", "--target", "attrition", "--run-dl", "--output-root", str(tmp_path)],
     )
-    assert "MRM decision" in res.output
+    assert "GovernanceSignoffAgent — decision" in res.output
     # verdict vocabulary of the evidence-weighted signoff
     assert any(v in res.output for v in ("READY", "READY WITH CONDITIONS", "NOT READY"))
 

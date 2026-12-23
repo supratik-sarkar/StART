@@ -392,7 +392,7 @@ def validate_qualitative_text_cleanliness(text: str) -> tuple[bool, str | None]:
 def normalize_structured_json_text(raw_text: str) -> str:
     """Bounded, deterministic representational normalization of raw LLM JSON text.
 
-    Strict rules per MRM governance:
+    Strict rules per governance:
     1. Trim leading/trailing whitespace.
     2. Strip markdown code fences (``` or ```json).
     3. If raw text contains harmless conversational preamble/postscript around a single

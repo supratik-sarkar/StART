@@ -684,7 +684,7 @@ def build_var_tail_table(records: list[EvidenceRecord]) -> Table:
         color = "green" if zone == "GREEN" else ("yellow" if zone == "YELLOW" else "red")
         table.add_row(
             r.test_id,
-            "Basel Traffic Light Status",
+            "Traffic Light Status",
             f"[{color}]{zone}[/{color}]",
             f"exceptions={m.get('n_exceptions', '—')} (multiplier={m.get('multiplier', '3.0')})",
             _status_badge(r.status),

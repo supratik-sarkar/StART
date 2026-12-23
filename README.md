@@ -9,7 +9,7 @@ Check a machine-learning model, and keep a record of every result that shows if 
   <img src="docs/images/demo-light.gif" alt="Terminal recording. Model A scores AUC 0.73 and nothing is found. Model B scores 0.99 and a leakage check flags the column exit_survey_sent. One stored AUC is then changed and the ledger finds the edit." width="620">
 </picture>
 
-StART stands for Standardized Agentic Reusable Tests. [Try it in the browser](https://start-mrt-gateway.sapman.workers.dev), or [watch the older walkthrough video](https://github.com/supratik-sarkar/StART/releases/download/v6.0.2/StART_v6.0.2_Zero_Cost_Demo_Master.mp4).
+StART stands for Standardized Agentic Reusable Tests. [Try it in the browser](https://start-mrt-gateway.sapman.workers.dev).
 
 ## Why this matters
 

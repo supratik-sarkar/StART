@@ -1029,8 +1029,8 @@ def var_traffic_light(ctx: Any, pnl_source: str = "actual", strict_applicability
         ),
         limitations=[
             "This implements the HISTORICAL/CLASSICAL traffic-light backtesting rule "
-            "and is NOT a complete implementation of the current Basel/FRTB market-risk "
-            "capital framework. No capital multiplier or external conclusion follows "
+            "and is NOT a complete implementation of current market-risk "
+            "capital rules. No capital multiplier or external conclusion follows "
             "from this classification.",
             f"The bands are calibrated to {TRAFFIC_LIGHT_N} observations at "
             f"{TRAFFIC_LIGHT_CONFIDENCE:.0%} and are not reused as a generic "

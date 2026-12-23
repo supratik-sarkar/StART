@@ -35,7 +35,7 @@ def _run():
 def test_dashboard_embeds_signoff_and_validation():
     out_root, _ = _run()
     md = open(glob.glob(f"{out_root}/dashboards/*/dashboard.md")[0]).read()
-    assert "MRM Signoff Decision" in md
+    assert "Signoff Decision" in md
     assert "ValidationAgent Review" in md
 
 
