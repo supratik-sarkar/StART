@@ -265,9 +265,7 @@ def build_portfolio_table(records: list[EvidenceRecord]) -> Table:
     return table
 
 
-def build_hrp_showcase_table(
-    records: list[EvidenceRecord], artifacts: list[Any] | None = None
-) -> Table:
+def build_hrp_showcase_table(records: list[EvidenceRecord], artifacts: list[Any] | None = None) -> Table:
     """Build a compact summary of the genuine optimizer hierarchy and artifact."""
     table = Table(
         title="Hierarchical Risk Parity (HRP) Topology & Cluster Allocation",
@@ -1219,57 +1217,55 @@ def build_data_preprocessing_table(
     meta = preproc_meta or {}
 
     # 1. Dataset Dimensions & Split
-    n_train = meta.get("n_train", 600)
-    n_val = meta.get("n_val", 200)
-    n_test = meta.get("n_test", 200)
-    n_feat = meta.get("n_features", 10)
-    table.add_row(
+    n_train = meta.get("n_train")
+    n_val = meta.get("n_val")
+    n_test = meta.get("n_test")
+    n_feat = meta.get("n_features")
+
+    def cite(test_id: str) -> str:
+        record = rec_map.get(test_id, records[0] if records else None)
+        return record.evidence_id if record else "—"
+
+    def row(label: str, key: str, value: Any, detail: Any, test_id: str) -> None:
+        """Only a value that was recorded counts as checked. Nothing is assumed."""
+        known = key in meta
+        table.add_row(
+            label,
+            str(value) if known else "not recorded",
+            str(detail) if known and detail else "—",
+            "[green]PASS[/green]" if known else "[yellow]NOT CHECKED[/yellow]",
+            cite(test_id),
+        )
+
+    row(
         "Split Partitioning",
+        "n_train",
         f"Train={n_train} | Val={n_val} | Test={n_test} ({n_feat} features)",
-        str(meta.get("split_strategy", "Stratified Temporal Holdout (60/20/20)")),
-        "[green]PASS[/green]",
-        rec_map.get("data.missingness", records[0] if records else None).evidence_id if records else "—",
+        meta.get("split_strategy"),
+        "data.missingness",
     )
-
-    # 2. Target Distribution & Imbalance
-    imb = meta.get("class_imbalance_ratio", 0.48)
-    table.add_row(
+    row(
         "Class Balance & Target",
-        f"Base rate = {imb:.2%} (binary positive class)",
-        f"Target column: '{meta.get('target_column', 'target')}'",
-        "[green]PASS[/green]",
-        rec_map.get("supervised.discrimination", records[0] if records else None).evidence_id
-        if records
-        else "—",
+        "class_imbalance_ratio",
+        f"Base rate = {meta.get('class_imbalance_ratio', 0):.2%} (positive class)",
+        f"Target column: '{meta['target_column']}'" if "target_column" in meta else "",
+        "supervised.discrimination",
     )
-
-    # 3. Missingness & Imputation
-    miss_rate = meta.get("missing_rate_feat_04", 0.05)
-    table.add_row(
+    row(
         "Missingness & Imputation",
-        f"Max missingness = {miss_rate:.1%} (median imputed)",
-        str(meta.get("imputation", "Median with missingness indicator")),
-        "[green]PASS[/green]",
-        rec_map.get("data.missingness", records[0] if records else None).evidence_id if records else "—",
+        "missing_rate_feat_04",
+        f"Max missingness = {meta.get('missing_rate_feat_04', 0):.1%}",
+        meta.get("imputation"),
+        "data.missingness",
     )
-
-    # 4. Normalization & Scaling
-    table.add_row(
+    row(
         "Feature Transformation",
-        str(meta.get("scaling", "Standard robust Z-score scaling")),
-        str(meta.get("encoding", "One-hot encoding for categoricals")),
-        "[green]PASS[/green]",
-        rec_map.get("data.stability", records[0] if records else None).evidence_id if records else "—",
+        "scaling",
+        meta.get("scaling"),
+        meta.get("encoding"),
+        "data.stability",
     )
-
-    # 5. Data Leakage & Overlap Check
-    table.add_row(
-        "Data Leakage Verification",
-        str(meta.get("data_leakage_check", "PASSED (0 sample overlap between splits)")),
-        "Strict temporal boundary & sample hash isolation",
-        "[green]PASS[/green]",
-        rec_map.get("data.leakage", records[0] if records else None).evidence_id if records else "—",
-    )
+    row("Data Leakage Verification", "data_leakage_check", meta.get("data_leakage_check"), "", "data.leakage")
 
     return table
 

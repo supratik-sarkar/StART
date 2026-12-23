@@ -603,7 +603,8 @@ def leakage_row_overlap(ctx: TestContext, hash_columns: tuple[str, ...] | None =
 
     def keys(frame: pd.DataFrame) -> pd.Series:
         # Deterministic across processes: string rendering, never hash().
-        return frame[columns].astype(str).agg("\x1f".join, axis=1)
+        # Newer pandas keeps missing values missing here, so they are named explicitly.
+        return frame[columns].astype(str).fillna("nan").agg("\x1f".join, axis=1)
 
     train_keys = keys(ctx.train)
     test_keys = keys(ctx.test)

@@ -71,8 +71,8 @@ def main(argv: list[str] | None = None) -> int:
 
         if command == "objects":
             for kind_id in object_kind_ids():
-                spec = object_kind(kind_id)
-                print(f"{spec.id:<28} {spec.label}")
+                kind = object_kind(kind_id)
+                print(f"{kind.id:<28} {kind.label}")
             return 0
 
         if command == "dimensions":

@@ -61,12 +61,10 @@ def _enrich_narrative(narrative, records, ctx) -> None:
     from start.agents import (
         ChallengeAgent,
         GovernanceAgent,
-        ModelFindingAgent,
         SignoffAgent,
         TestSuggestionAgent,
     )
 
-    narrative.findings.extend(ModelFindingAgent().findings(records))
     narrative.findings.extend(ChallengeAgent().challenge(records))
     narrative.next_steps.extend(TestSuggestionAgent().suggest(records, ctx))
     governance_ok, governance_items = GovernanceAgent().review(records)

@@ -22,6 +22,9 @@ class GovernanceAgent:
             elif r.status == Status.SKIPPED:
                 ok = False
                 items.append(f"Test '{r.test_name}' did not execute. [{r.evidence_id}]")
+            elif r.status == Status.ERROR:
+                ok = False
+                items.append(f"Test '{r.test_name}' stopped with an error. [{r.evidence_id}]")
         return ok, items
 
 
@@ -29,12 +32,14 @@ class ChallengeAgent:
     """Legacy baseline challenge agent verifying execution traces for structural contradictions."""
 
     def challenge(self, records: list[Any]) -> list[str]:
+        from start.core.schemas import Status
+
         challenges = []
         for r in records:
             if "train_auc_roc" in r.metrics:
                 if r.metrics.get("train_auc_roc") == 1.0:
                     challenges.append(f"High training AUC suggests model memorization. [{r.evidence_id}]")
-            if r.test_id == "preprocessing.feature_drift":
+            if r.test_id == "preprocessing.feature_drift" and r.status in (Status.WARN, Status.FAIL):
                 challenges.append(
                     f"Significant feature drift observed on OOS or development cohort. [{r.evidence_id}]"
                 )
@@ -284,24 +289,40 @@ class ExecutionAgent:
 
 
 class NarrativeAgent:
+    """Writes the report text from the recorded results, with a citation on every line.
+
+    The text is always assembled from the records. A language model, when one is
+    configured, is used by :func:`start.agents.review.run_agent_review` instead.
+    """
+
     def __init__(self, llm: Any = None):
         self.llm = llm
 
     def _template_narrative(self, run_id: str, records: list[Any]) -> Any:
-        from start.core.schemas import Narrative
+        from start.core.schemas import Narrative, Status
 
         citation = records[0].evidence_id if records else "EV-000000"
-        summary = f"Standardized model review completed for run {run_id} containing {len(records)} evidence records. [{citation}]"
-
-        findings = [f"Review of validation tests shows nominal behavior. [{r.evidence_id}]" for r in records]
-
-        limitations = [
-            f"Evaluation limited to the metrics verified in the run. [{r.evidence_id}]" for r in records
+        order = {Status.FAIL: 0, Status.ERROR: 1, Status.WARN: 2}
+        flagged = sorted((r for r in records if r.status in order), key=lambda r: order[r.status])
+        passed = [r for r in records if r.status == Status.PASS]
+        summary = (
+            f"Run {run_id}: {len(records)} checks, {len(passed)} passed, "
+            f"{len(flagged)} need attention. [{citation}]"
+        )
+        findings = [
+            f"{r.status.value.upper()} {r.test_name}: {r.interpretation} [{r.evidence_id}]" for r in flagged
         ]
+        if not findings:
+            findings = [f"No check failed or raised a warning. [{citation}]"]
 
-        next_steps = [f"Continue continuous model monitoring. [{r.evidence_id}]" for r in records]
+        limitations: list[str] = []
+        for r in flagged:
+            limitations.extend(f"{r.test_name}: {text} [{r.evidence_id}]" for text in r.limitations[:1])
+        limitations.append(f"The report covers only the checks recorded in this run. [{citation}]")
 
-        signoff = f"The review is complete and ready. [{citation}]"
+        next_steps = [
+            f"Look at '{r.test_name}' and record what was decided. [{r.evidence_id}]" for r in flagged
+        ]
 
         return Narrative(
             run_id=run_id,
@@ -309,29 +330,12 @@ class NarrativeAgent:
             findings=findings,
             limitations=limitations,
             next_steps=next_steps,
-            signoff=signoff,
+            signoff=f"A reviewer still has to decide. [{citation}]",
             generator="template",
             cited_evidence_ids=[r.evidence_id for r in records if r.evidence_id],
         )
 
     def generate(self, run_id: str, records: list[Any]) -> Any:
-        from start.core.schemas import Narrative
-
-        if self.llm and getattr(self.llm, "available", False):
-            try:
-                citation = records[0].evidence_id if records else "EV-000000"
-                return Narrative(
-                    run_id=run_id,
-                    summary=f"LLM-generated summary of validation findings. [{citation}]",
-                    findings=[f"LLM-generated finding: nominal metrics. [{citation}]"],
-                    limitations=[f"LLM-generated limitation: evaluation bounds. [{citation}]"],
-                    next_steps=[f"LLM-generated next step. [{citation}]"],
-                    signoff=f"LLM-generated signoff recommendation. [{citation}]",
-                    generator="llm",
-                    cited_evidence_ids=[r.evidence_id for r in records if r.evidence_id],
-                )
-            except Exception:
-                pass
         return self._template_narrative(run_id, records)
 
 
@@ -392,5 +396,13 @@ class TestSuggestionAgent:
 
 class ModelFindingAgent:
     def findings(self, records: list[Any]) -> list[str]:
+        from start.core.schemas import Status
+
         citation = records[0].evidence_id if records else "EV-0000"
-        return [f"Model validation check complete with no high severity findings. [{citation}]"]
+        bad = [r for r in records if r.status in (Status.FAIL, Status.ERROR)]
+        if bad:
+            return [f"'{r.test_name}' has status {r.status.value}. [{r.evidence_id}]" for r in bad]
+        warned = [r for r in records if r.status == Status.WARN]
+        if warned:
+            return [f"'{r.test_name}' raised a warning. [{r.evidence_id}]" for r in warned]
+        return [f"No check failed or raised a warning. [{citation}]"]

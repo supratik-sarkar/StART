@@ -4,7 +4,7 @@ import numpy as np
 
 
 def calculate_safe_metrics_matrix(
-    y_true: np.ndarray, y_pred: np.ndarray, y_prob: np.ndarray = None
+    y_true: np.ndarray, y_pred: np.ndarray, y_prob: np.ndarray | None = None
 ) -> dict[str, Any]:
     """Surgically isolates mathematical processing from Scikit-Learn division-by-zero warnings."""
     epsilon = 1e-15
