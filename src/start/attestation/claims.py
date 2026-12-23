@@ -14,7 +14,7 @@ that matches nothing is **unbound**, and an unbound number in a review
 narrative is a defect, not a stylistic preference.
 
 The extractor is deliberately conservative about what counts as a claim.
-Ordinal and structural numbers ("phase 2", "the third cohort", "SR 11-7",
+Ordinal and structural numbers ("phase 2", "the third cohort", "RFC 11-7",
 "2024") are not quantitative claims about the artefact under review, and
 treating them as such would flood the report with false positives until
 everybody turned the check off — which is the usual fate of noisy controls.
@@ -202,9 +202,9 @@ _STRUCTURAL_PREFIX = re.compile(
     re.IGNORECASE,
 )
 
-#: Regulatory and standard citations that contain digits but assert nothing.
+#: Guidance and standard citations that contain digits but assert nothing.
 _CITATION_TOKENS = re.compile(
-    r"\b(?:SR\s?11-7|OCC\s?2011-12|BCBS\s?\d+|IFRS\s?\d+|ISO(?:/IEC)?\s?\d+|"
+    r"\b(?:(?:SR|RFC)\s?\d+-\d+|OCC\s?2011-12|BCBS\s?\d+|IFRS\s?\d+|ISO(?:/IEC)?\s?\d+|"
     r"NIST\s?[A-Z.\d-]+|SS\d+/\d+|Basel\s?(?:I{1,3}|IV))\b",
     re.IGNORECASE,
 )

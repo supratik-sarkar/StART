@@ -10,8 +10,8 @@ and returned ``READY WITH CONDITIONS`` at OOS AUC 0.6717. A single-split decisio
 Nobody computed the stump, so nobody knew. The review was thorough about everything
 except whether the model was worth having.
 
-SR 11-7 asks for comparison "against alternative theories and approaches". In practice
-that is usually read as champion-versus-challenger between two serious models, which is
+Sound evaluation compares a model against alternative approaches. In practice that is
+usually read as champion-versus-challenger between two serious models, which is
 expensive and often deferred. The cheap version is more revealing: if a model cannot
 beat one rule on one feature by a meaningful margin, its complexity is unjustified, and
 that is a finding regardless of how good the AUC looks in isolation.
@@ -33,7 +33,7 @@ calibration bar every real model should clear.
 question: what does the model add over the best single rule?
 
 Verdicts are thresholded on the AUC lift over the stump, expressed in the language a
-model risk function uses rather than as a bare number.
+reviewer uses rather than as a bare number.
 
 Requires numpy and scikit-learn.
 """

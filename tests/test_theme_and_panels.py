@@ -88,13 +88,13 @@ def test_all_eight_panels_render_cleanly() -> None:
 
     # 5. Governance Panel
     controls = [
-        {"name": "Conceptual Soundness", "reference": "SR 11-7", "status": "pass", "notes": "Approved"}
+        {"name": "Conceptual Soundness", "reference": "Core review", "status": "pass", "notes": "Approved"}
     ]
     p5 = render_governance_panel(tier="Tier-1", controls=controls)
     with console.capture() as cap:
         console.print(p5)
     out5 = cap.get()
-    assert "SR 11-7" in out5
+    assert "Core review" in out5
 
     # 6. Attestation Panel
     att = InvarianceAttestation(

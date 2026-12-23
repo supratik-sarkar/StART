@@ -21,7 +21,8 @@ overclaim:
   mean the evidence was adequate. Adequacy is a judgement, and this module does
   not pretend to make it.
 
-All references are to published supervisory guidance and public standards.
+The core evaluation and independent review sets are encoded by StART. Every other
+entry refers to published guidance or a public standard.
 
 Standard library only.
 """
@@ -45,7 +46,7 @@ __all__ = [
 
 #: Version of the interpretation encoded here. Stamped into every coverage
 #: report and every seal, so a future reader knows which reading was applied.
-MAPPING_VERSION = "2026.08-1"
+MAPPING_VERSION = "2026.12-1"
 
 
 @dataclass(frozen=True)
@@ -62,7 +63,7 @@ class Expectation:
 
 @dataclass(frozen=True)
 class ControlFramework:
-    """A published framework, reduced to traceable expectations."""
+    """A framework, reduced to traceable expectations."""
 
     id: str
     label: str
@@ -90,69 +91,69 @@ class ControlFramework:
 
 _FRAMEWORKS: tuple[ControlFramework, ...] = (
     ControlFramework(
-        id="sr_11_7",
-        label="SR 11-7 / OCC 2011-12 — Supervisory Guidance on Model Risk Management",
-        issuer="Board of Governors of the Federal Reserve System; OCC",
+        id="model_evaluation",
+        label="Core model evaluation practice",
+        issuer="StART",
         scope="Model development, implementation, use; validation; governance.",
         expectations=(
             Expectation(
-                id="sr11_7.dev.conceptual",
+                id="model_evaluation.dev.conceptual",
                 text="Evaluate the conceptual soundness of the design and construction, "
                 "including the quality of the theory and the evidence supporting it.",
                 dimensions=("conceptual_soundness", "assumption_validity"),
                 requires_all=True,
             ),
             Expectation(
-                id="sr11_7.dev.data",
+                id="model_evaluation.dev.data",
                 text="Assess the quality and relevance of the data and other information "
                 "used, and the appropriateness of any proxies.",
                 dimensions=("data_quality_lineage",),
             ),
             Expectation(
-                id="sr11_7.val.outcomes",
+                id="model_evaluation.val.outcomes",
                 text="Perform outcomes analysis comparing outputs to actual outcomes, "
                 "including backtesting where feasible.",
                 dimensions=("outcomes_analysis", "accuracy_calibration"),
             ),
             Expectation(
-                id="sr11_7.val.process",
+                id="model_evaluation.val.process",
                 text="Verify that the model is implemented as intended and that it "
                 "performs as expected in the production environment.",
                 dimensions=("implementation_verification", "reproducibility"),
                 requires_all=True,
             ),
             Expectation(
-                id="sr11_7.val.benchmark",
+                id="model_evaluation.val.benchmark",
                 text="Compare against alternative theories and approaches, including "
                 "benchmarking to challenger models.",
                 dimensions=("benchmarking",),
             ),
             Expectation(
-                id="sr11_7.val.sensitivity",
+                id="model_evaluation.val.sensitivity",
                 text="Conduct sensitivity analysis and evaluate behaviour over a range of "
                 "input values, including extreme values.",
                 dimensions=("sensitivity", "stress_scenario"),
             ),
             Expectation(
-                id="sr11_7.use.limits",
+                id="model_evaluation.use.limits",
                 text="Establish and enforce the range of use for which the model is "
                 "approved, including limitations on use.",
                 dimensions=("use_boundary", "output_consumption"),
             ),
             Expectation(
-                id="sr11_7.gov.monitoring",
+                id="model_evaluation.gov.monitoring",
                 text="Maintain ongoing monitoring to confirm the model is appropriate and "
                 "performing as intended.",
                 dimensions=("monitoring", "stability"),
             ),
             Expectation(
-                id="sr11_7.gov.documentation",
+                id="model_evaluation.gov.documentation",
                 text="Maintain documentation sufficient for a knowledgeable third party to "
                 "understand and evaluate the model.",
                 dimensions=("documentation_completeness", "change_control"),
             ),
             Expectation(
-                id="sr11_7.vendor.thirdparty",
+                id="model_evaluation.vendor.thirdparty",
                 text="Apply the same validation expectations to vendor and third-party "
                 "products, adapted for limited transparency.",
                 dimensions=("third_party_diligence", "benchmarking"),
@@ -160,14 +161,14 @@ _FRAMEWORKS: tuple[ControlFramework, ...] = (
         ),
     ),
     ControlFramework(
-        id="occ_2011_12",
-        label="OCC Bulletin 2011-12 — Sound Practices for Model Risk Management",
-        issuer="Office of the Comptroller of the Currency",
-        scope="Companion issuance to SR 11-7; identical substantive expectations.",
+        id="independent_review",
+        label="Independent review practice",
+        issuer="StART",
+        scope="Companion to the core model evaluation framework; same expectations.",
         expectations=(
             Expectation(
-                id="occ2011_12.equivalent",
-                text="Expectations align with SR 11-7; coverage is assessed against that "
+                id="independent_review.equivalent",
+                text="Expectations align with the core framework; coverage is assessed against that "
                 "framework's expectation set.",
                 dimensions=("conceptual_soundness", "outcomes_analysis", "monitoring"),
             ),

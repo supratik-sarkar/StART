@@ -57,7 +57,7 @@ def test_numbers_at_sentence_end_are_extracted() -> None:
 
 
 def test_structural_and_citation_numbers_are_not_claims() -> None:
-    text = "Per SR 11-7 and BCBS 239, phase 2 of the 2024 review found 12.4% lift."
+    text = "Per RFC 11-7 and ISO 239, phase 2 of the 2024 review found 12.4% lift."
     assert [c.surface for c in extract_claims(text)] == ["12.4%"]
 
 

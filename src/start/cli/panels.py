@@ -167,9 +167,9 @@ def render_governance_panel(
     tier: str = "Tier-1",
     controls: list[dict[str, Any]] | None = None,
 ) -> Panel:
-    """Panel 5: MRM Regulatory Governance & Framework Alignment."""
+    """Panel 5: Evaluation Governance & Framework Alignment."""
     table = Table(box=box.ROUNDED, expand=True)
-    table.add_column("Regulatory Control / Dimension", style="bold white", width=32)
+    table.add_column("Control / Dimension", style="bold white", width=32)
     table.add_column("Guidance Ref", style="cyan", width=14)
     table.add_column("Status", justify="center", width=10)
     table.add_column("Findings & Rationale", style="dim", ratio=1)
@@ -177,16 +177,15 @@ def render_governance_panel(
     ctrls = controls or []
     for c in ctrls:
         name = c.get("name", "")
-        ref = c.get("reference", "SR 11-7")
+        ref = c.get("reference", "Core review")
         status = c.get("status", "pass")
         glyph = format_status_glyph(status)
         notes = c.get("notes", "")
         table.add_row(name, ref, glyph, notes)
 
     disclaimer = Text(
-        "\nRegulatory Notice: StART provides deterministic mathematical verification and automated "
-        "control execution. Formal sign-off authority remains exclusively with human Model Risk "
-        "Officers under SR 11-7 principles.",
+        "\nNotice: StART provides deterministic mathematical verification and automated "
+        "control execution. Formal sign-off authority remains exclusively with the human reviewer.",
         style="dim italic",
     )
     grid = Table.grid()
@@ -194,7 +193,7 @@ def render_governance_panel(
     grid.add_row(disclaimer)
     return Panel(
         grid,
-        title=f"[bold white]MRM Regulatory Governance & Framework Alignment ({tier})[/bold white]",
+        title=f"[bold white]Evaluation Governance & Framework Alignment ({tier})[/bold white]",
         border_style="yellow",
     )
 

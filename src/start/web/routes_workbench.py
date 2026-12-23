@@ -566,7 +566,7 @@ def get_capability_manifest() -> dict[str, Any]:
                 "evidence_vault": True,
                 "cryptographic_seals": True,
                 "merkle_attestation": True,
-                "sr_11_7_export": True,
+                "evaluation_summary_export": True,
             },
         },
         "deferred_capabilities": [

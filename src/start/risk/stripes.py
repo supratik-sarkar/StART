@@ -88,7 +88,7 @@ _BUILTIN: tuple[RiskStripe, ...] = (
             "monitoring",
         ),
         heightened_dimensions=("accuracy_calibration", "outcomes_analysis", "bias_fairness"),
-        control_frameworks=("sr_11_7", "basel_irb", "ifrs9_cecl", "ecoa_reg_b", "bcbs_239"),
+        control_frameworks=("model_evaluation", "basel_irb", "ifrs9_cecl", "ecoa_reg_b", "bcbs_239"),
         typical_objects=("scorecard", "statistical_model", "ml_model", "expert_judgment_overlay"),
         measurement_vocabulary=(
             "rank_ordering",
@@ -113,7 +113,7 @@ _BUILTIN: tuple[RiskStripe, ...] = (
             "benchmarking",
         ),
         heightened_dimensions=("outcomes_analysis", "stress_scenario", "assumption_validity"),
-        control_frameworks=("sr_11_7", "basel_frtb", "bcbs_239"),
+        control_frameworks=("model_evaluation", "basel_frtb", "bcbs_239"),
         typical_objects=("deterministic_calculator", "statistical_model", "vendor_model"),
         measurement_vocabulary=(
             "backtest_exceptions",
@@ -136,7 +136,7 @@ _BUILTIN: tuple[RiskStripe, ...] = (
             "monitoring",
         ),
         heightened_dimensions=("assumption_validity", "stress_scenario"),
-        control_frameworks=("sr_11_7", "basel_lcr_nsfr", "bcbs_239"),
+        control_frameworks=("model_evaluation", "basel_lcr_nsfr", "bcbs_239"),
         typical_objects=(
             "deterministic_calculator",
             "statistical_model",
@@ -163,7 +163,7 @@ _BUILTIN: tuple[RiskStripe, ...] = (
             "change_control",
         ),
         heightened_dimensions=("output_consumption", "stress_scenario", "documentation_completeness"),
-        control_frameworks=("sr_11_7", "ccar_dfast", "basel_icaap", "bcbs_239"),
+        control_frameworks=("model_evaluation", "ccar_dfast", "basel_icaap", "bcbs_239"),
         typical_objects=(
             "statistical_model",
             "deterministic_calculator",
@@ -190,7 +190,7 @@ _BUILTIN: tuple[RiskStripe, ...] = (
             "data_quality_lineage",
         ),
         heightened_dimensions=("benchmarking", "implementation_verification"),
-        control_frameworks=("sr_11_7", "ifrs13", "basel_pruval"),
+        control_frameworks=("model_evaluation", "ifrs13", "basel_pruval"),
         typical_objects=("deterministic_calculator", "vendor_model", "statistical_model"),
         measurement_vocabulary=(
             "independent_price_variance",
@@ -212,7 +212,7 @@ _BUILTIN: tuple[RiskStripe, ...] = (
             "outcomes_analysis",
         ),
         heightened_dimensions=("data_quality_lineage", "assumption_validity"),
-        control_frameworks=("sr_11_7", "basel_sma", "bcbs_239"),
+        control_frameworks=("model_evaluation", "basel_sma", "bcbs_239"),
         typical_objects=("statistical_model", "spreadsheet_euc", "expert_judgment_overlay"),
         measurement_vocabulary=("loss_distribution_fit", "scenario_elicitation", "tail_dependence"),
     ),
@@ -231,7 +231,7 @@ _BUILTIN: tuple[RiskStripe, ...] = (
             "monitoring",
         ),
         heightened_dimensions=("outcomes_analysis", "robustness_adversarial", "use_boundary"),
-        control_frameworks=("sr_11_7", "bsa_aml", "ofac_sanctions", "fatf_recommendations"),
+        control_frameworks=("model_evaluation", "bsa_aml", "ofac_sanctions", "fatf_recommendations"),
         typical_objects=("rules_engine", "ml_model", "vendor_model", "scorecard"),
         measurement_vocabulary=(
             "alert_productivity",
@@ -254,7 +254,7 @@ _BUILTIN: tuple[RiskStripe, ...] = (
             "output_consumption",
         ),
         heightened_dimensions=("robustness_adversarial", "stability"),
-        control_frameworks=("sr_11_7", "nist_ai_rmf"),
+        control_frameworks=("model_evaluation", "nist_ai_rmf"),
         typical_objects=("ml_model", "rules_engine", "deep_learning_model", "vendor_model"),
         measurement_vocabulary=(
             "detection_rate_at_review_capacity",
@@ -276,7 +276,7 @@ _BUILTIN: tuple[RiskStripe, ...] = (
             "documentation_completeness",
         ),
         heightened_dimensions=("bias_fairness", "explainability"),
-        control_frameworks=("sr_11_7", "ecoa_reg_b", "eu_ai_act", "nist_ai_rmf"),
+        control_frameworks=("model_evaluation", "ecoa_reg_b", "eu_ai_act", "nist_ai_rmf"),
         typical_objects=("scorecard", "rules_engine", "llm_system", "ml_model"),
         measurement_vocabulary=(
             "disparity_ratio",
@@ -298,7 +298,7 @@ _BUILTIN: tuple[RiskStripe, ...] = (
             "documentation_completeness",
         ),
         heightened_dimensions=("assumption_validity", "data_quality_lineage"),
-        control_frameworks=("sr_11_7", "ngfs_scenarios", "tcfd_issb", "bcbs_239"),
+        control_frameworks=("model_evaluation", "ngfs_scenarios", "tcfd_issb", "bcbs_239"),
         typical_objects=("statistical_model", "vendor_model", "expert_judgment_overlay"),
         measurement_vocabulary=(
             "scenario_pathway_sensitivity",
@@ -319,7 +319,7 @@ _BUILTIN: tuple[RiskStripe, ...] = (
             "outcomes_analysis",
         ),
         heightened_dimensions=("assumption_validity", "sensitivity"),
-        control_frameworks=("sr_11_7", "basel_irrbb", "bcbs_239"),
+        control_frameworks=("model_evaluation", "basel_irrbb", "bcbs_239"),
         typical_objects=("deterministic_calculator", "statistical_model"),
         measurement_vocabulary=("eve_sensitivity", "nii_sensitivity", "behavioural_life"),
     ),
@@ -336,7 +336,7 @@ _BUILTIN: tuple[RiskStripe, ...] = (
             "third_party_diligence",
         ),
         heightened_dimensions=("change_control", "documentation_completeness"),
-        control_frameworks=("sr_11_7", "occ_2011_12", "pra_ss1_23", "ecb_trim"),
+        control_frameworks=("model_evaluation", "independent_review", "pra_ss1_23", "ecb_trim"),
         typical_objects=("monitoring_process", "spreadsheet_euc", "data_pipeline"),
         measurement_vocabulary=("inventory_completeness", "validation_cycle_adherence", "issue_ageing"),
     ),
@@ -368,7 +368,7 @@ _BUILTIN: tuple[RiskStripe, ...] = (
             "use_boundary",
         ),
         heightened_dimensions=("third_party_diligence", "change_control"),
-        control_frameworks=("sr_11_7", "interagency_tprm", "eu_dora"),
+        control_frameworks=("model_evaluation", "interagency_tprm", "eu_dora"),
         typical_objects=("vendor_model", "llm_system", "data_pipeline"),
         measurement_vocabulary=(
             "independent_replication",
@@ -391,7 +391,7 @@ _BUILTIN: tuple[RiskStripe, ...] = (
             "reproducibility",
         ),
         heightened_dimensions=("use_boundary", "output_consumption", "robustness_adversarial"),
-        control_frameworks=("eu_ai_act", "nist_ai_rmf", "iso_42001", "sr_11_7"),
+        control_frameworks=("eu_ai_act", "nist_ai_rmf", "iso_42001", "model_evaluation"),
         typical_objects=("llm_system", "agentic_system", "vendor_model"),
         measurement_vocabulary=(
             "grounding_rate",

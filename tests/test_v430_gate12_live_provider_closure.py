@@ -136,7 +136,7 @@ def test_responses_api_completed_qualitative_visible_answer(monkeypatch):
     monkeypatch.setenv("OPENAI_API_KEY", "sk-mock")
     mock_resp = make_mock_response(
         status="completed",
-        output_text="The portfolio governance aligns with SR 11-7 expectations.",
+        output_text="The portfolio governance aligns with review policy expectations.",
     )
     mock_client = MagicMock()
     mock_client.responses.create.return_value = mock_resp
@@ -146,7 +146,7 @@ def test_responses_api_completed_qualitative_visible_answer(monkeypatch):
     res = provider.complete_result("System", "User", output_token_budget=4096)
 
     assert res.status == "completed"
-    assert "SR 11-7" in res.text
+    assert "review policy" in res.text
 
 
 def test_responses_api_completed_with_empty_output(monkeypatch):

@@ -178,14 +178,14 @@ def test_unknown_stripe_and_materiality_are_rejected() -> None:
 # Control coverage
 # --------------------------------------------------------------------------- #
 def test_coverage_reports_unmapped_frameworks_rather_than_claiming_them() -> None:
-    report = coverage_report(["sr_11_7", "bsa_aml"], {"conceptual_soundness"})
+    report = coverage_report(["model_evaluation", "bsa_aml"], {"conceptual_soundness"})
     assert "bsa_aml" in report["unmapped_frameworks"]
     assert all(f["framework_id"] != "bsa_aml" for f in report["frameworks"])
 
 
 def test_requires_all_expectations_need_every_dimension() -> None:
-    partial = coverage_report(["sr_11_7"], {"conceptual_soundness"})
-    full = coverage_report(["sr_11_7"], {"conceptual_soundness", "assumption_validity"})
+    partial = coverage_report(["model_evaluation"], {"conceptual_soundness"})
+    full = coverage_report(["model_evaluation"], {"conceptual_soundness", "assumption_validity"})
 
     def covered(report: dict, expectation_id: str) -> bool:
         for framework in report["frameworks"]:
@@ -194,23 +194,23 @@ def test_requires_all_expectations_need_every_dimension() -> None:
                     return bool(row["covered"])
         raise AssertionError(f"{expectation_id} not found")
 
-    assert not covered(partial, "sr11_7.dev.conceptual")
-    assert covered(full, "sr11_7.dev.conceptual")
+    assert not covered(partial, "model_evaluation.dev.conceptual")
+    assert covered(full, "model_evaluation.dev.conceptual")
 
 
 def test_empty_examination_covers_nothing() -> None:
-    report = coverage_report(["sr_11_7", "eu_ai_act"], set())
+    report = coverage_report(["model_evaluation", "eu_ai_act"], set())
     assert report["expectations_covered"] == 0
     assert report["overall_coverage_ratio"] == 0.0
 
 
 def test_coverage_rejects_unknown_dimensions() -> None:
     with pytest.raises(KeyError, match="Unknown dimension"):
-        coverage_report(["sr_11_7"], {"made_up_dimension"})
+        coverage_report(["model_evaluation"], {"made_up_dimension"})
 
 
 def test_coverage_carries_its_own_caveat() -> None:
     """Coverage is examination, not adequacy, and must say so wherever it appears."""
-    report = coverage_report(["sr_11_7"], {"monitoring"})
+    report = coverage_report(["model_evaluation"], {"monitoring"})
     assert "not an assessment" in report["caveat"]
     assert report["mapping_version"]

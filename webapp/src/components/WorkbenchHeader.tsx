@@ -53,7 +53,7 @@ export function WorkbenchHeader({
     else onExecutionModeChange('hybrid_workbench')
   }
 
-  const defaultContext = profileMode === 'enterprise' ? 'Model validation workspace' : 'AI engineering workspace'
+  const defaultContext = profileMode === 'enterprise' ? 'Model review workspace' : 'AI engineering workspace'
 
   return (
     <header className="workstation-header">
@@ -91,7 +91,7 @@ export function WorkbenchHeader({
         {onProfileModeToggle && (
           <button
             className="icon-button"
-            title={`Terminology Profile: ${profileMode === 'workbench' ? 'Workbench (Engineering)' : 'Enterprise (MRM/SR 11-7)'}`}
+            title={`Terminology Profile: ${profileMode === 'workbench' ? 'Workbench (Engineering)' : 'Enterprise (Review)'}`}
             aria-label="Toggle terminology profile"
             onClick={onProfileModeToggle}
           >
