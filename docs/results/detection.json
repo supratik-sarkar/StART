@@ -1,0 +1,127 @@
+{
+  "command": "python scripts/detection_study.py --seeds 50 --rows 2000 --trials 50",
+  "version": "6.0.2",
+  "python": "3.12.13",
+  "rows": 2000,
+  "leaks": [
+    {
+      "copy": null,
+      "runs": 50,
+      "flagged": 0,
+      "by_check": {}
+    },
+    {
+      "copy": 0.7,
+      "runs": 50,
+      "flagged": 0,
+      "by_check": {}
+    },
+    {
+      "copy": 0.8,
+      "runs": 50,
+      "flagged": 0,
+      "by_check": {}
+    },
+    {
+      "copy": 0.85,
+      "runs": 50,
+      "flagged": 0,
+      "by_check": {}
+    },
+    {
+      "copy": 0.9,
+      "runs": 50,
+      "flagged": 0,
+      "by_check": {}
+    },
+    {
+      "copy": 0.92,
+      "runs": 50,
+      "flagged": 0,
+      "by_check": {}
+    },
+    {
+      "copy": 0.94,
+      "runs": 50,
+      "flagged": 4,
+      "by_check": {
+        "preprocessing.leakage_suspicious_predictivity": 4
+      }
+    },
+    {
+      "copy": 0.95,
+      "runs": 50,
+      "flagged": 28,
+      "by_check": {
+        "preprocessing.leakage_suspicious_predictivity": 28
+      }
+    },
+    {
+      "copy": 0.96,
+      "runs": 50,
+      "flagged": 50,
+      "by_check": {
+        "preprocessing.leakage_suspicious_predictivity": 50
+      }
+    },
+    {
+      "copy": 0.98,
+      "runs": 50,
+      "flagged": 50,
+      "by_check": {
+        "preprocessing.leakage_high_correlation": 38,
+        "preprocessing.leakage_suspicious_predictivity": 50,
+        "preprocessing.target_leakage": 38
+      }
+    },
+    {
+      "copy": 1.0,
+      "runs": 50,
+      "flagged": 50,
+      "by_check": {
+        "preprocessing.leakage_high_correlation": 50,
+        "preprocessing.leakage_suspicious_predictivity": 50,
+        "preprocessing.leakage_target_reconstruction": 50,
+        "preprocessing.target_leakage": 50
+      }
+    }
+  ],
+  "ledger_edits": [
+    {
+      "edit": "Change one number by 0.000001",
+      "trials": 50,
+      "caught": 50,
+      "caught_with_saved_hash": 50
+    },
+    {
+      "edit": "Turn a warning into a pass",
+      "trials": 50,
+      "caught": 50,
+      "caught_with_saved_hash": 50
+    },
+    {
+      "edit": "Delete a record",
+      "trials": 50,
+      "caught": 50,
+      "caught_with_saved_hash": 50
+    },
+    {
+      "edit": "Swap two records",
+      "trials": 50,
+      "caught": 50,
+      "caught_with_saved_hash": 50
+    },
+    {
+      "edit": "Cut records off the end",
+      "trials": 50,
+      "caught": 0,
+      "caught_with_saved_hash": 50
+    },
+    {
+      "edit": "Change a number and recompute every hash",
+      "trials": 50,
+      "caught": 0,
+      "caught_with_saved_hash": 50
+    }
+  ]
+}
