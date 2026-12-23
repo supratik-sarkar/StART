@@ -26,7 +26,7 @@ const caps: Capability[] = [
 ].map(([id,label,description,category]) => ({id:id as WorkflowId,label,description,category:category as 'ml'|'quant',enabled:id!=='model_comparison',disabledReason:id==='model_comparison'?'Multi-model candidate comparison workflow requires multi-candidate input protocol not yet enabled in the canonical web review interface.':undefined}))
 
 const contexts: ExecutionContext[] = [
-  { id:'institutional_credit_v1', label:'Synthetic Binary Classification Benchmark', kind:'dataset', description:'Seeded tabular binary classification benchmark for predictive risk model validation.', provenance:'Built-in deterministic synthetic generator', shape:'500 × 8', target:'target', seed:42, badges:['public-safe','seeded','binary','benchmark'] },
+  { id:'institutional_credit_v1', label:'Synthetic Binary Classification Benchmark', kind:'dataset', description:'Seeded tabular binary classification benchmark for predictive model evaluation.', provenance:'Built-in deterministic synthetic generator', shape:'500 × 8', target:'target', seed:42, badges:['public-safe','seeded','binary','benchmark'] },
   { id:'deep_learning_v1', label:'Synthetic Tabular Neural Latent Benchmark', kind:'dataset', description:'Seeded tabular neural network benchmark for deep learning performance, sensitivity, and calibration diagnostics.', provenance:'Built-in deterministic synthetic generator', shape:'500 × 8', target:'target', seed:17, badges:['public-safe','deep-learning','tabular','neural'] },
   { id:'institutional_market_v1', label:'Synthetic Multi-Asset Market World', kind:'synthetic-world', description:'Seeded multi-asset scenario context for traded risk, VaR backtests, and portfolio optimization workflows.', provenance:'Built-in deterministic synthetic market generator', shape:'50 assets × 1,000 observations', target:'N/A', seed:7, badges:['public-safe','quantitative','var-backtest','portfolio'] },
 ]
@@ -337,7 +337,7 @@ export class DemoBackend implements StartBackend {
       {ms:2050,node:'step-4',phase:'running',title:'Supervised evaluation',message:'Deterministic classification metrics and probability calibration measured.',p:58},
       {ms:2850,node:'step-5',phase:'running',title:'Explainability & robustness',message:'Perturbation stress testing and SHAP attribution tensors computed.',p:75},
       {ms:3550,node:'step-6',phase:'partial',title:'Evidence assembly',message:'Deterministic EvidenceRecords and analytical artifacts sealed into run bundle.',p:88},
-      {ms:4200,node:'step-7',phase:'running',title:'Governance evaluation',message:'Model risk policy rules checked against grounded evidence records.',p:95},
+      {ms:4200,node:'step-7',phase:'running',title:'Governance evaluation',message:'Model review policy rules checked against grounded evidence records.',p:95},
       {ms:4900,node:'step-8',phase:'completed',title:'Attestation sealed',message:'Merkle tree attestation root computed and signed. All parent paths preserved.',p:100},
     ]
     steps.forEach((s,idx)=>{

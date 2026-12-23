@@ -25,7 +25,7 @@ TRACEABLE_AGENTS = (
     "HyperparameterTuningAgent",
     "ReviewPlanner",
     "TestSuggestion",
-    "ModelRiskFinding",
+    "ModelFinding",
     "Challenge",
     "Governance",
     "Signoff",

@@ -43,7 +43,7 @@ _static_map: dict[str, str] = {
     "ModelRecommendationAgent": "legacy_governance",
     "ValidationPlannerAgent": "legacy_governance",
     "TestSuggestionAgent": "legacy_governance",
-    "ModelRiskFindingAgent": "legacy_governance",
+    "ModelFindingAgent": "legacy_governance",
     "MarketReviewDirector": "market_review",
     "MarketReviewDirectorAgent": "market_review",
     "PortfolioConstruction": "market_review",

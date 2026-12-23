@@ -3,7 +3,7 @@
 Plain `start review` must enter the evidence-driven committee path by default
 (not the legacy pipeline), `--enterprise` must do the same, `--standard` must be
 explicitly labelled legacy, and the default flow must show the committee roster,
-ValidationAgent review, and MRM-grade signoff — never the old weak signoff.
+ValidationAgent review, and evidence-weighted signoff — never the old weak signoff.
 """
 
 from __future__ import annotations
@@ -87,13 +87,13 @@ def test_default_flow_prints_validation_review(tmp_path):
     assert "feature sensitivity ranking" in res.output
 
 
-def test_default_flow_uses_mrm_grade_signoff(tmp_path):
+def test_default_flow_uses_evidence_weighted_signoff(tmp_path):
     res = runner.invoke(
         app,
         ["review", "--non-interactive", "--target", "attrition", "--run-dl", "--output-root", str(tmp_path)],
     )
     assert "MRM decision" in res.output
-    # verdict vocabulary of the MRM-grade signoff
+    # verdict vocabulary of the evidence-weighted signoff
     assert any(v in res.output for v in ("READY", "READY WITH CONDITIONS", "NOT READY"))
 
 

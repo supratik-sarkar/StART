@@ -2090,14 +2090,14 @@ def run_domain_checkpoints(
                             f'Challenge: "{note}"\n\n'
                             f"{diag_line}"
                             "Critically evaluate this challenge against the permitted evidence. Identify "
-                            "material model risk concerns, discuss potential model limitations or failure "
+                            "material model concerns, discuss potential model limitations or failure "
                             "modes, and provide actionable recommendations."
                         )
                     else:
                         directive = (
                             f"The reviewer has asked the following QUESTION at checkpoint '{title}':\n"
                             f'Question: "{note}"\n\n'
-                            "Provide a clear, technical, and objective model-risk analysis answering the "
+                            "Provide a clear, technical, and objective model analysis answering the "
                             "question based on the permitted evidence, assumptions, and governance context."
                         )
 
@@ -2111,7 +2111,7 @@ def run_domain_checkpoints(
                         semantic_checkpoint_id = CHECKPOINT_STABLE_IDS.get(title, title)
                         interaction_action = "CHALLENGE" if is_challenge else "QUESTION"
                         system_prompt = (
-                            "You are an independent Model Risk Management (MRM) review agent in StART.\n"
+                            "You are an independent model review agent in StART.\n"
                             "Return your assessment as a strict JSON object conforming to the "
                             "StructuredReviewerResponse schema.\n"
                             "Schema:\n"
@@ -2121,7 +2121,7 @@ def run_domain_checkpoints(
                             '      "finding_id": "F-01",\n'
                             '      "finding_type": "<OBSERVED_EVIDENCE | METHOD_DISAGREEMENT | '
                             "DIAGNOSTIC_FINDING | STATISTICAL_NON_REJECTION | STATISTICAL_REJECTION | "
-                            "UNRESOLVED_MODEL_RISK | EVIDENCE_GAP | CRITERION_REQUIRED | "
+                            "UNRESOLVED_MODEL_CONCERN | EVIDENCE_GAP | CRITERION_REQUIRED | "
                             'CROSS_ANALYTICAL_DEPENDENCY | CONDITIONAL_CONCLUSION>",\n'
                             '      "conclusion": "<Technical qualitative conclusion without raw '
                             'multi-digit floating point measurements>",\n'
@@ -2148,7 +2148,7 @@ def run_domain_checkpoints(
                             "4. Finding types OBSERVED_EVIDENCE, STATISTICAL_REJECTION, "
                             "STATISTICAL_NON_REJECTION, DIAGNOSTIC_FINDING, METHOD_DISAGREEMENT, "
                             "CROSS_ANALYTICAL_DEPENDENCY, and CONDITIONAL_CONCLUSION MUST have >= 1 refs.\n"
-                            "5. Finding types EVIDENCE_GAP, CRITERION_REQUIRED, and UNRESOLVED_MODEL_RISK "
+                            "5. Finding types EVIDENCE_GAP, CRITERION_REQUIRED, and UNRESOLVED_MODEL_CONCERN "
                             "may have 0 evidence_refs if noting missing criteria or structural risk.\n"
                             "6. 'criterion_status' MUST be strictly one of: 'APPLICABLE', 'NOT_APPLICABLE', 'ABSENT', 'EVIDENCE_ONLY'. "
                             "(Never set criterion_status to 'CRITERION_REQUIRED'; use 'ABSENT' when criteria are required but missing).\n"
@@ -2198,12 +2198,12 @@ def run_domain_checkpoints(
                             "- Cite every quantitative claim with the exact supporting Evidence ID: [EV-...]."
                         )
                         system_prompt = (
-                            "You are an independent Model Risk Management (MRM) review agent in StART.\n"
+                            "You are an independent model review agent in StART.\n"
                             "You must adhere strictly to StART evidence discipline:\n"
                             "1. Reason ONLY from the supplied Governance Context and permitted "
                             "EvidenceRecords.\n"
                             "2. Do NOT introduce external acceptance thresholds, industry-standard ranges, "
-                            "regulatory thresholds, market conventions, or numerical benchmarks unless "
+                            "external thresholds, market conventions, or numerical benchmarks unless "
                             "they are explicitly present in the supplied evidence or context.\n"
                             "3. If no acceptance threshold is present in the evidence for a given metric, "
                             "explicitly state that no evidence-backed acceptance threshold was provided.\n"

@@ -68,7 +68,7 @@ def fetch_or_load_german_credit(*, force_download: bool = False) -> pd.DataFrame
     try:
         req = urllib.request.Request(
             UCI_GERMAN_CREDIT_URL,
-            headers={"User-Agent": "Mozilla/5.0 (StART Model Risk Attestation)"},
+            headers={"User-Agent": "Mozilla/5.0 (StART dataset fetcher)"},
         )
         with urllib.request.urlopen(req, timeout=10) as response:
             raw_bytes = response.read()

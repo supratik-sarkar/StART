@@ -108,12 +108,12 @@ def prompt_review_config(
     if cfg.enterprise_mode:
         console.print(
             "[cyan]AI review committee selected (evidence-first cards, "
-            "ValidationAgent sensitivity review, MRM-grade signoff).[/cyan]"
+            "ValidationAgent sensitivity review, evidence-weighted signoff).[/cyan]"
         )
     else:
         console.print(
             "[yellow]Legacy/basic review selected — the v2.3.0 committee "
-            "workflow, evidence cards, and MRM signoff will not be shown.[/yellow]"
+            "workflow, evidence cards, and Sign-off will not be shown.[/yellow]"
         )
 
     if not cfg.data_path:
@@ -284,7 +284,7 @@ def prompt_review_config(
             cfg.objective = ask(
                 "Business objective (free-form, sent only as context, never raw data): "
             ).strip()
-            clar = ask("Any target/task clarification for the model-risk reviewer? ").strip()
+            clar = ask("Any target/task clarification for the model reviewer? ").strip()
             if clar:
                 cfg.notes.append(f"User clarification: {clar}")
                 # Section M: infer cost priority from free-text clarification.
@@ -1360,7 +1360,7 @@ def _run_enterprise(cfg: ReviewConfig, df: Any, llm: Any) -> Any:
     # Section O: adapter transparency recorded for dashboard
     # (terminal table was already printed during the pre-run sweep)
     # v2.3.0: assemble the post-run evidence store ONCE (sensitivity, metrics,
-    # tuning) — reused by the ValidationAgent review and the MRM signoff.
+    # tuning) — reused by the ValidationAgent review and the Sign-off.
     from start.evidence_store import EvidenceStore as _EvStore
 
     _final_store = _EvStore.from_artifacts(
@@ -1668,25 +1668,25 @@ def _run_enterprise(cfg: ReviewConfig, df: Any, llm: Any) -> Any:
             input_func=input,
         )
 
-    # Attach adjudications to session for MRM factor evaluation and canonical payload
+    # Attach adjudications to session for sign-off factor evaluation and canonical payload
     session.adjudications = [
         a.as_evidence_record() if hasattr(a, "as_evidence_record") else (a if isinstance(a, dict) else a.__dict__)
         for a in adjudications
     ]
 
-    # v2.3.0 #8/#11: Formal MRM-grade signoff that weighs performance, generalization,
+    # v2.3.0 #8/#11: Formal evidence-weighted signoff that weighs performance, generalization,
     # calibration, feature dependence (sensitivity), reviewer activity, and human adjudications.
     from start.agents.engineering_agents import select_primary_metric
-    from start.mrm_signoff import evaluate_signoff, render_signoff_rich
+    from start.release_signoff import evaluate_signoff, render_signoff_rich
 
-    _mrm_mc = select_primary_metric(task_type, costlier_errors=cost_choice)
+    _signoff_metric = select_primary_metric(task_type, costlier_errors=cost_choice)
     live_graph.enter_phase("governance_signoff")
-    _mrm = evaluate_signoff(_final_store, session, primary_metric=_mrm_mc["primary_metric"])
-    _st, _sp = render_signoff_rich(_mrm)
+    _signoff = evaluate_signoff(_final_store, session, primary_metric=_signoff_metric["primary_metric"])
+    _st, _sp = render_signoff_rich(_signoff)
     console.print("")
     console.print(_st)
     console.print(_sp)
-    session.mrm_signoff = _mrm.to_dict()
+    session.release_signoff = _signoff.to_dict()
 
     # The ledger commit hook already fed these canonical records synchronously
     # while the deterministic orchestrator was running.
@@ -1712,12 +1712,12 @@ def _run_enterprise(cfg: ReviewConfig, df: Any, llm: Any) -> Any:
         "READY": "ACCEPT",
         "READY WITH CONDITIONS": "ACCEPT_WITH_CONDITIONS",
         "NOT READY": "REMEDIATION_REQUIRED",
-    }.get(_mrm.verdict, "REMEDIATION_REQUIRED")
-    blocker_count = sum(1 for factor in _mrm.factors if factor.status == "blocker")
-    unresolved_count = sum(1 for factor in _mrm.factors if factor.status in {"blocker", "unknown"})
+    }.get(_signoff.verdict, "REMEDIATION_REQUIRED")
+    blocker_count = sum(1 for factor in _signoff.factors if factor.status == "blocker")
+    unresolved_count = sum(1 for factor in _signoff.factors if factor.status in {"blocker", "unknown"})
     governance_conditions = [
         f"{factor.name}: {factor.detail}"
-        for factor in _mrm.factors
+        for factor in _signoff.factors
         if factor.status in {"concern", "blocker", "unknown"}
     ]
     terminal_observer.governance_card(
@@ -1747,7 +1747,7 @@ def _run_enterprise(cfg: ReviewConfig, df: Any, llm: Any) -> Any:
         "DECISION SNAPSHOT — FINAL GOVERNANCE",
         question="May this evidence-native model review proceed to attestation?",
         human_action=terminal_observer.state.last_human_action or "REVIEWED",
-        agent_recommendation=f"MRM verdict: {_mrm.verdict}",
+        agent_recommendation=f"Sign-off verdict: {_signoff.verdict}",
         deterministic_result=(
             f"{len(base_records)} EvidenceRecords; {blocker_count} validation blocker(s); "
             f"{len(signoff_binding.unbound)} ungrounded claim(s)"
@@ -1774,7 +1774,7 @@ def _run_enterprise(cfg: ReviewConfig, df: Any, llm: Any) -> Any:
         console.print(decision_ledger_table(_ledger_rows))
 
     # v2.3.0 #12: refresh the dashboard so challenges, validation review, and the
-    # MRM signoff (all computed post-run) are embedded in the primary dashboard.
+    # Sign-off (all computed post-run) are embedded in the primary dashboard.
     if outcome.dashboard_model is not None:
         try:
             from start.reporting.dashboard import write_dashboard

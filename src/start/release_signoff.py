@@ -1,6 +1,6 @@
-"""MRM-grade signoff evaluation (v2.3.0 #11).
+"""evidence-weighted signoff evaluation (v2.3.0 #11).
 
-Replaces "all evidence passed" with a model-risk decision that weighs
+Replaces "all evidence passed" with a sign-off decision that weighs
 performance, generalization, calibration, sensitivity / feature dependence,
 drift, reviewer overrides, and outstanding reviewer challenges. Produces an
 explicit verdict — READY / READY WITH CONDITIONS / NOT READY — with a rationale
@@ -345,7 +345,7 @@ def evaluate_signoff(
 
 
 def render_signoff_rich(decision: SignoffDecision) -> Any:
-    """Render the MRM signoff as a Rich table + verdict panel (#9)."""
+    """Render the Sign-off as a Rich table + verdict panel (#9)."""
     from rich.panel import Panel
     from rich.table import Table
 

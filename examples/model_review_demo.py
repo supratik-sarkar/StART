@@ -1,12 +1,12 @@
-"""Full StART model-risk review — example script.
+"""Full StART model review — example script.
 
 Runs the complete operating-system flow on the built-in demo dataset (or your
 own CSV via --data), printing every stage as it executes. Deterministic by
 default; no key required.
 
-    python examples/model_risk_review_demo.py
-    python examples/model_risk_review_demo.py --data mydata.csv --target churned --run-dl
-    python examples/model_risk_review_demo.py --agent-mode llm --llm-provider openai
+    python examples/model_review_demo.py
+    python examples/model_review_demo.py --data mydata.csv --target churned --run-dl
+    python examples/model_review_demo.py --agent-mode llm --llm-provider openai
 """
 
 from __future__ import annotations

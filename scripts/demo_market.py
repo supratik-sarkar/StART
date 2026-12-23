@@ -246,7 +246,7 @@ def main(argv: list[str] | None = None) -> int:
     _rule("RISK PLAN")
     for stripe, kind, context in (
         ("market", "deterministic_calculator", "market"),
-        ("treasury_irrbb", "deterministic_calculator", "short_rate"),
+        ("interest_rate", "deterministic_calculator", "short_rate"),
     ):
         obj = RiskObject(object_id="SYN-1", kind=kind, name="Synthetic book", owner="", materiality="high")
         coverage = coverage_for_plan(

@@ -22,7 +22,7 @@ class FairnessAgent(BaseAgent):
 
         # Validate against the standard industry 80% rule boundary
         if disparate_impact_ratio < fairness_threshold:
-            reasoning = f"Disparate impact metric ratio ({disparate_impact_ratio:.3f}) drops below required regulatory threshold of {fairness_threshold}."
+            reasoning = f"Disparate impact metric ratio ({disparate_impact_ratio:.3f}) drops below required threshold of {fairness_threshold}."
             alternatives = [
                 "Strategy A: Reject Model Run Promotion",
                 "Strategy B: Apply Post-Hoc Classification Cutoff Calibration",

@@ -285,7 +285,7 @@ print("Transcript written:", paths)
 # MAGIC %md
 # MAGIC ## Evidence-driven review committee (v2.3.0)
 # MAGIC The same evidence store, committee cards, challenge memory, ValidationAgent
-# MAGIC review, and MRM signoff the terminal uses — no duplicate logic.
+# MAGIC review, and Sign-off the terminal uses — no duplicate logic.
 
 # COMMAND ----------
 # Evidence store assembled from the run's real diagnostics (#1)
@@ -343,8 +343,8 @@ if outcome.sensitivity is not None:
         print(" -", line)
 
 # COMMAND ----------
-# MRM-grade signoff (#11): performance, calibration, sensitivity, challenges
-from start.mrm_signoff import evaluate_signoff, render_signoff_markdown
+# evidence-weighted signoff (#11): performance, calibration, sensitivity, challenges
+from start.release_signoff import evaluate_signoff, render_signoff_markdown
 
 decision = evaluate_signoff(ev, session, primary_metric="auc_roc")
 print(render_signoff_markdown(decision))

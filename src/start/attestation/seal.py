@@ -1,8 +1,8 @@
 """Review seals.
 
 A validation report is a PDF. A PDF asserts whatever it was told to assert, and
-by the time anyone questions it — a supervisory exam, an incident post-mortem,
-an internal audit two years later — the environment that produced it is gone.
+by the time anyone questions it — a customer question, an incident post-mortem,
+a second look two years later — the environment that produced it is gone.
 
 A seal is a single short string that commits to everything the review rested
 on: the scope that was planned, the policy in force, the head of the evidence

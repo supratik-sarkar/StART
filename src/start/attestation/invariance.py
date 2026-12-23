@@ -1,6 +1,6 @@
 """Narrative invariance attestation.
 
-The question a model risk function will ask about any LLM-assisted review is
+The question a careful reader will ask about any LLM-assisted review is
 short: *if the language model had said something different, would the
 conclusion have changed?*
 

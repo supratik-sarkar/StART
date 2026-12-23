@@ -36,7 +36,7 @@ export const RECOMMENDER_LENSES: WorkbenchLens[] = [
 ];
 
 export const PREDICTIVE_ML_LENSES: WorkbenchLens[] = [
-  { id: "home", label: "Canvas Home", description: "Predictive model risk validation overview and attestation status", iconName: "LayoutDashboard" },
+  { id: "home", label: "Canvas Home", description: "Predictive model evaluation overview and attestation status", iconName: "LayoutDashboard" },
   { id: "data_diagnostics", label: "Data Diagnostics", description: "Covariate distribution, class imbalance, and data quality", iconName: "Stethoscope" },
   { id: "performance", label: "Discrimination", description: "Holdout discrimination (ROC-AUC, Gini coefficient, KS statistic)", iconName: "BarChart3" },
   { id: "calibration", label: "Calibration", description: "Decile reliability diagram, Expected Calibration Error (ECE), and Brier score", iconName: "Activity" },
@@ -68,7 +68,7 @@ export const SCENARIO_STRESS_LENSES: WorkbenchLens[] = [
   { id: "scenario_def", label: "Shock Specification", description: "Historical and hypothetical macro factor shocks and shift curves", iconName: "Activity" },
   { id: "loss_distribution", label: "Loss Distribution", description: "Portfolio repricing under severe stress and PnL impact", iconName: "BarChart3" },
   { id: "reverse_stress", label: "Reverse Stress", description: "Search for solvency breach boundaries and capital depletion triggers", iconName: "AlertTriangle" },
-  { id: "lineage", label: "Provenance & Lineage", description: "Historical event replay and regulatory scenario lineage", iconName: "Compass" },
+  { id: "lineage", label: "Provenance & Lineage", description: "Historical event replay and scenario lineage", iconName: "Compass" },
   { id: "config", label: "Configuration-as-Code", description: "Scenario execution spec and raw JSON manifest", iconName: "Code2" },
 ];
 
@@ -89,7 +89,7 @@ export const MODEL_MANIFESTS: Record<ModelFamily, ModelWorkbenchManifest> = {
     title: "Predictive ML Validation Workstation",
     subtitle: "Supervised Classification & Tree-Based Models",
     description:
-      "Deterministic model risk validation for tabular predictive models. Evaluates holdout discrimination (ROC-AUC, Gini, KS), Brier score calibration, fairness, feature attribution, and adversarial drift.",
+      "Deterministic model evaluation for tabular predictive models. Evaluates holdout discrimination (ROC-AUC, Gini, KS), Brier score calibration, fairness, feature attribution, and adversarial drift.",
     primaryMetric: "ROC-AUC",
     secondaryMetrics: ["Gini", "KS-Statistic", "Brier Score", "ECE", "Feature Drift"],
     lenses: PREDICTIVE_ML_LENSES,

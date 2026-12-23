@@ -90,7 +90,7 @@ _FAMILY_PROFILES: dict[str, dict[str, str]] = {
         "performance": "Strong on small/medium tabular data; low variance.",
         "interpretability": "Moderate (needs attribution methods).",
         "maintenance": "Low — few moving parts.",
-        "governance": "Low complexity; well understood by MRM.",
+        "governance": "Low complexity; well understood by reviewers.",
     },
     "wide_deep": {
         "performance": "Can edge out MLP on large data with strong cross features.",
@@ -200,7 +200,7 @@ def _llm_answer(question: str, ctx: AgentContext, llm: Any) -> str | None:
     if ctx.alternatives:
         alt_text = "; ".join(f"{r.get('family', '?')}" for r in ctx.alternatives)
     prompt = (
-        f"You are {ctx.agent}, a model-risk review agent. A reviewer asked: "
+        f"You are {ctx.agent}, a model review agent. A reviewer asked: "
         f'"{question}".\n'
         f"Your recommendation: {ctx.recommendation}.\n"
         f"Your reason: {ctx.reason}.\n"
@@ -300,7 +300,7 @@ def ask_agent(
             alt_text = "; ".join(f"{r.get('family', '?')}" for r in ctx.alternatives)
 
         prompt = (
-            f"You are {agent}, a model-risk review agent.\n"
+            f"You are {agent}, a model review agent.\n"
             f"Selected Architecture: {ctx.model_name or 'n/a'}\n"
             f"Recommendation: {ctx.recommendation or 'n/a'}\n"
             f"Rationale: {ctx.reason or 'n/a'}\n"

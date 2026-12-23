@@ -31,7 +31,7 @@ AGENT_ROSTER: tuple[AgentRole, ...] = (
     AgentRole("SensitivityAgent", "Metric shock response"),
     AgentRole("OverfittingAgent", "Generalization gap diagnosis"),
     AgentRole("ValidationAgent", "Adversarial & robustness checks"),
-    AgentRole("GovernanceSignoffAgent", "MRM signoff decision"),
+    AgentRole("GovernanceSignoffAgent", "Sign-off decision"),
     AgentRole("EvidenceCriticAgent", "Evidence & citation integrity"),
 )
 

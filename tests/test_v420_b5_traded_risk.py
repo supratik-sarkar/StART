@@ -472,7 +472,7 @@ def test_traffic_light_band_boundaries_are_the_classical_ones():
 
 
 def test_traffic_light_skips_outside_its_applicability():
-    """Reusing 250/99% bands elsewhere would be a generic classifier in regulatory dress."""
+    """Reusing 250/99% bands elsewhere would be a generic classifier dressed up as a standard."""
     result = var_traffic_light(_traffic_ctx(5, n=100))
     assert result.status == Status.SKIPPED
     assert "not applicable" in result.interpretation
@@ -489,7 +489,7 @@ def test_traffic_light_can_be_forced_but_records_inapplicability():
     assert result.metrics["applicable"] is False
 
 
-def test_traffic_light_regulatory_scope_is_disclaimed():
+def test_traffic_light_scope_is_disclaimed():
     blob = " ".join(var_traffic_light(_traffic_ctx(3)).limitations)
     assert "HISTORICAL/CLASSICAL" in blob
     assert "NOT a complete implementation of the current Basel/FRTB" in blob

@@ -1,6 +1,6 @@
-"""The StART Model-Risk Operating System orchestrator.
+"""The StART Model Review Operating System orchestrator.
 
-This is the differentiator: not model training, but the model-risk operating
+This is the differentiator: not model training, but the model review operating
 layer that makes every stage visible. ``ReviewOrchestrator.run`` executes the
 full pipeline and reports each stage as it happens (no silent execution):
 
@@ -8,7 +8,7 @@ full pipeline and reports each stage as it happens (no silent execution):
     -> model recommendation -> execution -> metrics -> explainability
     -> sensitivity -> robustness -> evidence ledger -> ReviewPlanner
     -> TestSuggestion -> ModelRecommendation -> ValidationPlanner
-    -> ModelRiskFinding -> Challenge -> Governance -> Signoff
+    -> ModelFinding -> Challenge -> Governance -> Signoff
     -> EvidenceCritic -> AI-engineering stages -> final report
 
 Deterministic mode is the default and needs no key. In LLM mode the agent
@@ -58,7 +58,7 @@ STAGES = (
     "evidence_ledger",
     "review_planner",
     "test_suggestion",
-    "model_risk_finding",
+    "model_finding",
     "challenge",
     "governance",
     "signoff",
@@ -296,7 +296,7 @@ class ReviewOrchestrator:
         # 14-20. agentic governance review
         from start.agents.review import run_agent_review
 
-        for s in ("review_planner", "test_suggestion", "model_risk_finding"):
+        for s in ("review_planner", "test_suggestion", "model_finding"):
             self._emit(s, "running")
         agent_review = run_agent_review(
             records,
@@ -305,7 +305,7 @@ class ReviewOrchestrator:
             dataset_profile=profile.summary(),
             demo_meta={"task": inference.task_type, "modality": modality},
         )
-        for s in ("review_planner", "test_suggestion", "model_risk_finding"):
+        for s in ("review_planner", "test_suggestion", "model_finding"):
             self._emit(s, "complete")
         self._emit("challenge", "complete", f"{len(agent_review.challenge_memo)} memo items")
         self._emit("governance", "complete")

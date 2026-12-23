@@ -46,7 +46,7 @@
 | **recommender** | None | None | **BLOCKED / GOLDEN** | Missing production-grade recommender interaction provider adapter (e.g. MovieLens / Criteo stream). |
 | **portfolio** | None | None | **BLOCKED / GOLDEN** | No production-grade live market-data provider adapter (e.g. Bloomberg, Refinitiv, Polygon). |
 | **market_risk** | None | None | **BLOCKED / GOLDEN** | No production-grade live market-data provider adapter. |
-| **scenario_traded_risk** | None | None | **BLOCKED / GOLDEN** | Regulatory stress testing verified via Gate-6/Gate-6A tail shock and delta-gamma invariants. |
+| **scenario_traded_risk** | None | None | **BLOCKED / GOLDEN** | Reference stress testing verified via Gate-6/Gate-6A tail shock and delta-gamma invariants. |
 
 ---
 
@@ -133,7 +133,7 @@ All sample statistics reflect 5 random seeds (`SEEDS = [0, 1, 2, 3, 4]`) with 95
 | **historical_simulation** | 0.013837 | 0.016102 | 3.0 | 2.5 | +0.0020 | 0.0949 | **0.7580** | `DO_NOT_REJECT` |
 | **parametric_gaussian** | 0.014899 | 0.017078 | 1.2 | 2.5 | -0.0052 | 1.5190 | **0.4130** | `DO_NOT_REJECT` |
 
-### 4.8 Scenario & Traded Risk — Known-Answer Regulatory Stress
+### 4.8 Scenario & Traded Risk — Known-Answer Reference Stress
 | Stress Model | Scenario Specification | Repricing Method | Repricing Consistency | Monotonicity Check |
 | :--- | :--- | :--- | :---: | :---: |
 | **gate6_asset_tail_shock** | Equity $-20\%$, Credit $+50\%$, Rates $-1\%$ | Delta-Gamma | **1.0000** | **PASS** (Loss 20% > Loss 10%) |

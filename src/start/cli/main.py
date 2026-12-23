@@ -386,7 +386,7 @@ def _print_review_sections(run_id: str, review, sections: tuple[str, ...]) -> No
     titles = {
         "review_plan": "Review plan",
         "suggested_tests": "Suggested next tests",
-        "findings": "Model-risk findings",
+        "findings": "Model findings",
         "challenge_memo": "Challenge memo",
         "missing_evidence": "Missing evidence",
         "governance": "Governance assessment",
@@ -676,7 +676,7 @@ def review_callback(
         "--enterprise/--standard",
         help="Enterprise committee review (DEFAULT): evidence-first committee "
         "cards, dataset/FE transparency, ValidationAgent sensitivity review, "
-        "MRM-grade signoff, adapter transparency, and dashboard.html/.json/.md. "
+        "evidence-weighted signoff, adapter transparency, and dashboard.html/.json/.md. "
         "Use --standard for the legacy/basic review.",
     ),
     cost: str = typer.Option(

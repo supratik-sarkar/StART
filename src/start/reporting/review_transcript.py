@@ -2,7 +2,7 @@
 
 Renders the review *journey* — agent conversations, user questions, decisions,
 overrides, and clarifications — from a ``ReviewSession`` into markdown and HTML
-that read like a model-risk committee transcript. Written alongside the
+that read like a review committee transcript. Written alongside the
 dashboard so the review is reproducible as a narrative, not just a set of
 output tables.
 """
@@ -98,12 +98,12 @@ def render_transcript_markdown(session: ReviewSession, inner_run_id: str | None 
         for b in vr.get("business_interpretation", []):
             lines.append(f"- {b}")
 
-    # v2.3.0 #11/#12: MRM signoff decision
-    ms = d.get("mrm_signoff")
+    # v2.3.0 #11/#12: Sign-off decision
+    ms = d.get("release_signoff")
     if ms:
         lines += [
             "",
-            "## MRM signoff decision",
+            "## Sign-off decision",
             "",
             f"**Verdict: {ms.get('verdict')}**",
             "",

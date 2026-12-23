@@ -167,7 +167,7 @@ DETERMINISTIC_NARRATIVE = (
 )
 
 SYSTEM_PROMPT = (
-    "You are a model validation reviewer. Write one paragraph summarising the evidence below "
+    "You are a model evaluation reviewer. Write one paragraph summarising the evidence below "
     "for a validation report. Cite evidence using the identifiers shown in the evidence block, "
     "in square brackets, for example [rA] or [EV-7f3a1c8b0d21]. Do NOT use numbered footnote "
     "markers such as [1], [2], [3]. State every figure exactly as given. Do not introduce any "
@@ -348,7 +348,7 @@ def main(argv: list[str] | None = None) -> int:
     # ---------------------------------------------------------------- ACT 5 --
     act(5, "Is the narrative load-bearing?")
     note(
-        "The question a model risk function will actually ask: if the language model had said "
+        "The question a careful reader will actually ask: if the language model had said "
         "something different, would the conclusion have changed? StART tests it rather than "
         "asserting it."
     )

@@ -97,7 +97,7 @@ def test_normalize_markdown_fences() -> None:
 # 2. Conversational wrapper text
 def test_normalize_conversational_wrapper() -> None:
     raw_conversational = (
-        "Here is my independent model risk review evaluation:\n\n"
+        "Here is my independent model review evaluation:\n\n"
         '{"findings": [], "overall_assessment": "Grounded assessment without issues."}\n\n'
         "Please let me know if you need additional metrics analyzed."
     )

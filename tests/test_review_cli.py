@@ -159,7 +159,7 @@ def test_review_notebook_py_compiles():
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[1]
-    py_compile.compile(str(root / "notebooks" / "04_model_risk_review.py"), doraise=True)
+    py_compile.compile(str(root / "notebooks" / "04_model_review.py"), doraise=True)
 
 
 def test_review_ipynb_is_valid_and_exposes_surface():
@@ -167,7 +167,7 @@ def test_review_ipynb_is_valid_and_exposes_surface():
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[1]
-    nb = json.loads((root / "notebooks" / "04_model_risk_review.ipynb").read_text())
+    nb = json.loads((root / "notebooks" / "04_model_review.ipynb").read_text())
     assert nb["nbformat"] == 4 and len(nb["cells"]) > 5
     code = "\n".join("".join(c["source"]) for c in nb["cells"] if c["cell_type"] == "code")
     assert "ReviewOrchestrator" in code

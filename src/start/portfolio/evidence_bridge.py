@@ -1455,7 +1455,7 @@ def covariance_comparison_to_evidence(
             f"Compared {len(comp.estimators_compared)} covariance estimators across {len(comp.asset_order)} assets."
         ),
         limitations=[
-            "Comparative metric evaluation only; no single estimator is declared optimal without an explicit model risk policy.",
+            "Comparative metric evaluation only; no single estimator is declared optimal without an explicit model review policy.",
         ],
     )
     return EvidenceRecord.from_result(
@@ -2079,7 +2079,7 @@ def tail_comparison_to_evidence(
             f"Compared {len(comp.models_compared)} tail risk models @ {comp.confidence:.1%} confidence."
         ),
         limitations=[
-            "Comparative metric evaluation only; no single estimator is declared universally optimal without an explicit model risk policy.",
+            "Comparative metric evaluation only; no single estimator is declared universally optimal without an explicit model review policy.",
         ],
     )
     return EvidenceRecord.from_result(

@@ -88,9 +88,9 @@ flowchart TD
 
 - **Agents reason, deterministic engines calculate**: Language models are structurally barred from generating numbers or claiming mathematical authority.
 - **EvidenceRecords prove**: Every diagnostic metric, table, and figure is sealed into an immutable `EvidenceRecord` containing SHA-256 fingerprints, execution node lineage, and verification criteria.
-- **Grounding != Governance**: Grounding verifies whether claims match recorded evidence metrics; governance tracks institutional disposition (`ACCEPT`, `ACCEPT_WITH_CONDITIONS`, `CHALLENGED_PENDING_REVIEW`).
+- **Grounding != Governance**: Grounding verifies whether claims match recorded evidence metrics; governance tracks the review outcome (`ACCEPT`, `ACCEPT_WITH_CONDITIONS`, `CHALLENGED_PENDING_REVIEW`).
 - **Governance != OPA Policy**: Governance represents human/committee adjudication; OPA evaluates deterministic fail-closed machine rules (`ALLOW` / `DENY`). A policy `ALLOW` is never conflated with model approval.
-- **Execution != Validation**: Executing a workflow calculation is distinct from evaluating whether results pass model validation and risk thresholds.
+- **Execution != Validation**: Executing a workflow calculation is distinct from evaluating whether the results pass the declared thresholds.
 - **RECORDED != PASS**: An evidence record being captured and recorded does not imply its assertions have passed.
 - **Policy ALLOW != Model Approval**: OPA allowing the execution pipeline does not constitute validation sign-off.
 
@@ -100,7 +100,7 @@ flowchart TD
 
 * **Numerical Authority & Zero Hallucination**: Deterministic calculation engines establish quantitative truth. Language models are structurally barred from generating numbers or claiming mathematical authority.
 * **Cryptographic EvidenceRecords**: Every diagnostic metric, table, and figure is sealed into an immutable `EvidenceRecord` containing SHA-256 fingerprints, execution node lineage, and verification criteria.
-* **Separation of Grounding, Governance, and Policy**: Independent layers prevent circular reasoning between model commentary, institutional disposition, and machine-enforced policy rules.
+* **Separation of Grounding, Governance, and Policy**: Independent layers prevent circular reasoning between model commentary, review outcome, and machine-enforced policy rules.
 * **Human Challenge & Lineage**: Reviewers can challenge findings and record structured decisions. Challenges append immutable decision receipts, update governance state, and branch into traceable child reviews without mutating historical runs.
 * **Cryptographic Attestation**: The append-only evidence ledger resolves to a Merkle tree root hash signed upon run finalization, guaranteeing end-to-end auditability.
 * **Multi-Domain Scientific Coverage**:

@@ -162,11 +162,11 @@ class PolicyConfig(BaseModel):
 
 
 class GovernanceConfig(BaseModel):
-    """MRM sign-off thresholds (configurable; not universal constants).
+    """Sign-off thresholds (configurable; not universal constants).
 
     ``max_ece`` is the expected-calibration-error threshold above which the
     calibration factor is flagged as a concern at sign-off. The default of 0.10
-    is a reasonable starting point, not a regulatory constant — adjust it to the
+    is a reasonable starting point, not a fixed constant — adjust it to the
     model and the firm's risk appetite.
     """
 

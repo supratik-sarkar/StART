@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from start.mrm_signoff import (
+from start.release_signoff import (
     NOT_READY,
     READY,
     evaluate_signoff,

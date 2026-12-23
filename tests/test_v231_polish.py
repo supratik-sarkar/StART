@@ -54,7 +54,7 @@ def test_calibration_threshold_in_config():
 
 def test_calibration_threshold_is_configurable():
     from start.evidence_store import EvidenceStore
-    from start.mrm_signoff import evaluate_signoff
+    from start.release_signoff import evaluate_signoff
     from start.review_session import ReviewSession
 
     store = EvidenceStore()

@@ -347,7 +347,7 @@ class DeepEvalAdapter(BaseAdapter):
     role = "Evaluate hallucination, faithfulness, relevancy, bias, toxicity."
     package = "deepeval"
     cli_tool = "deepeval"
-    install_hint = "pip install deepeval to run MRM/LLM evaluation metrics."
+    install_hint = "pip install deepeval to run LLM evaluation metrics."
     capabilities = ("hallucination", "faithfulness", "relevancy", "toxicity", "bias")
     artifact_names = ("deepeval_report.json",)
 

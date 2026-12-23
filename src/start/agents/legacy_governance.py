@@ -390,7 +390,7 @@ class TestSuggestionAgent:
         ]
 
 
-class ModelRiskFindingAgent:
+class ModelFindingAgent:
     def findings(self, records: list[Any]) -> list[str]:
         citation = records[0].evidence_id if records else "EV-0000"
         return [f"Model validation check complete with no high severity findings. [{citation}]"]

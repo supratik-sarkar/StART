@@ -89,7 +89,7 @@ _SCENARIOS: dict[str, ScenarioSpec] = {
         applicable_tests_count=52,
         generator_identity="start.runtime.contexts.instantiate_context('institutional_credit_v1')",
         seed=42,
-        description="Seeded tabular binary classification benchmark for predictive risk model validation.",
+        description="Seeded tabular binary classification benchmark for predictive model evaluation.",
         provenance_note="Canonical execution context. Generated deterministically via seed 42.",
     ),
     "synthetic_aml_imbalanced": ScenarioSpec(

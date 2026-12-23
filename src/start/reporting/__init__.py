@@ -57,7 +57,7 @@ def render_markdown(result: RunResult) -> str:
         for title, items in (
             ("Review plan", ar.review_plan),
             ("Suggested next tests", ar.suggested_tests),
-            ("Model-risk findings", ar.findings),
+            ("Model findings", ar.findings),
             ("Challenge memo", ar.challenge_memo),
             ("Missing evidence", ar.missing_evidence),
             ("Governance assessment", ar.governance),

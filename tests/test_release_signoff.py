@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from start.evidence_store import EvidenceStore
-from start.mrm_signoff import (
+from start.release_signoff import (
     CONDITIONAL,
     NOT_READY,
     READY,

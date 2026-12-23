@@ -13,13 +13,13 @@ from typing import Any
 
 from start.core.schemas import EvidenceRecord, Status
 
-SYSTEM_PROMPT = """You are a model-risk review agent inside the StART framework.
+SYSTEM_PROMPT = """You are a model review agent inside the StART framework.
 You may only use the evidence records provided below.
 Every factual or quantitative claim must cite evidence IDs in the form [EV-...].
 If evidence is missing for something, say the evidence is missing.
 Do not invent metrics, thresholds, test names, datasets, or model behavior.
 Do not compute or recompute any numbers; only restate values that appear in the evidence.
-Write plainly for a model-risk reviewer. Output one bullet per line starting with '- '."""
+Write plainly for a model reviewer. Output one bullet per line starting with '- '."""
 
 _MAX_METRICS_PER_RECORD = 12
 
@@ -82,7 +82,7 @@ SECTION_INSTRUCTIONS: dict[str, str] = {
         "scrutiny. Cite the evidence IDs you reference."
     ),
     "findings": (
-        "Produce model-risk findings: overfitting or instability patterns across "
+        "Produce model findings: overfitting or instability patterns across "
         "cohorts, notable warnings or failures, and explainability/sensitivity "
         "observations. Every claim that uses a number or a status must cite its "
         "evidence ID."

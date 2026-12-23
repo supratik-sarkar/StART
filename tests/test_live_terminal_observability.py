@@ -560,7 +560,7 @@ def test_offline_temporal_twin_responses_are_semantically_distinct() -> None:
         return provider.complete(
             "StART review agent.",
             (
-                "You are ArchitectureReviewAgent, a model-risk review agent. "
+                "You are ArchitectureReviewAgent, a model review agent. "
                 f'A reviewer asked: "{question}".\n'
                 "Your recommendation: lstm."
             ),

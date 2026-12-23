@@ -46,7 +46,7 @@ const STAGE_WHY_RATIONALE: Record<string, string> = {
   'step-pricing': 'Runs interest rate term structure and CEV diffusion diagnostics.',
   'step-portfolio': 'Evaluates market risk, Kupiec VaR exception tests, and portfolio covariance matrices.',
   'step-evidence': 'Gathers all deterministic test outputs into an immutable evidence bundle registered in the canonical ledger.',
-  'step-governance': 'Evaluates codified model risk policy rules against grounded evidence surfaces without human bias.',
+  'step-governance': 'Evaluates codified model review policy rules against grounded evidence surfaces without human bias.',
   'step-attestation': 'Constructs and cryptographically signs the Merkle attestation seal over the complete evidence history.',
 }
 

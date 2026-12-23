@@ -24,7 +24,7 @@ def test_runbook_found_and_sha_computed() -> None:
     assert len(parser.sha256) == 64
     assert parser.sha256 in (
         "1eab1c35c716a11a14be3db8d53ed76ab74a5c317765a08661ec740e6a840fc2",
-        "79cb6a55fbe47d6a23b32e4b534d0c56e8732d056c0a162dfdf3ff793aa023aa",
+        "6cbe563ca3f0dbcf32abf55b0761bf247e63695982937068b76c5c28d127b926",
     )
 
 
@@ -45,8 +45,8 @@ def test_exact_actionable_blocks_extracted() -> None:
     assert step_map["Lifecycle"] == "1"
 
     # Governance
-    assert "independent validation of a high-materiality market risk" in step_map["Business Context"]
-    assert "Act as an independent model-risk reviewer" in step_map["Reviewer Clarification"]
+    assert "independent review of a high-impact market risk" in step_map["Business Context"]
+    assert "Act as an independent model reviewer" in step_map["Reviewer Clarification"]
     assert "Daily independent portfolio-risk assessment" in step_map["Intended Use"]
     assert "Potential limitations include covariance instability" in step_map["Known Limitations"]
 

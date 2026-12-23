@@ -1,6 +1,6 @@
 """Governance findings engine.
 
-A structured finding is the unit of model-risk governance. Every finding
+A structured finding is the unit of model review governance. Every finding
 carries a severity, materiality, risk category (control), the evidence IDs that
 support it, and a remediation recommendation. Findings are produced by the
 validation/governance layers and the AI-engineering adapters, collected into a

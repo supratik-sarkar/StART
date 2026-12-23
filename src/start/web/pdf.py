@@ -70,7 +70,7 @@ def generate_institutional_pdf(
         "BT",
         "/F1 18 Tf",
         "50 750 Td",
-        f"({_escape_pdf_text('StART — Model Risk & Validation Review Report')}) Tj",
+        f"({_escape_pdf_text('StART — Model Review Report')}) Tj",
         "/F1 10 Tf",
         "0 -25 Td",
         f"({_escape_pdf_text(header_meta)}) Tj",

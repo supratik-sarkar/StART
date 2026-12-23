@@ -64,7 +64,7 @@ def run_review_wizard(
 ) -> dict[str, Any]:
     """Interactive wizard collecting review configuration and contexts."""
     console.print("\n[bold]StART — Standardized Agentic Reusable Tests[/bold]")
-    console.print("[bold cyan]Interactive Model Risk Review Setup[/bold cyan]")
+    console.print("[bold cyan]Interactive Model Review Setup[/bold cyan]")
     console.print("────────────────────────────────────────────────────────────────────────────")
 
     # 1. Review Mode

@@ -2190,14 +2190,14 @@ class ScientificCertificationHarness:
                 expected="Loss(20%) >= Loss(10%)",
                 observed=f"Loss(20%): {loss_20 / p_val_base:.4f} > Loss(10%): {loss_10 / p_val_base:.4f}",
                 margin=loss_20 - loss_10,
-                details="Monotonic repricing response verified across regulatory stress grids.",
+                details="Monotonic repricing response verified across reference stress grids.",
             )
         )
 
         self.gpt41_coverage.append(
             {
                 "domain": "scenario_traded_risk",
-                "decision_space": "Fixed regulatory stress specifications (Gate-6/Gate-6A); no autonomous generative variance permitted by mandate",
+                "decision_space": "Fixed reference stress specifications (Gate-6/Gate-6A); no autonomous generative variance permitted by mandate",
                 "status": "EXCLUDED_FROM_LLM_PLANNING_BY_REGULATORY_CONTRACT",
             }
         )
@@ -2212,7 +2212,7 @@ class ScientificCertificationHarness:
                 "champion_mean": 1.0,
                 "champion_std": 0.0,
                 "champion_ci95": [1.0, 1.0],
-                "governance_note": "Scenario evaluation governed strictly by regulatory known-answer invariant proofs.",
+                "governance_note": "Scenario evaluation governed strictly by known-answer invariant proofs.",
             }
         )
 
@@ -2226,7 +2226,7 @@ class ScientificCertificationHarness:
                 "real_dataset_fingerprint": None,
                 "real_dataset_executed": False,
                 "status": "KNOWN_ANSWER_INVARIANT_ONLY",
-                "note": "Regulatory stress testing verified via Gate-6/Gate-6A tail shock and delta-gamma invariants.",
+                "note": "Reference stress testing verified via Gate-6/Gate-6A tail shock and delta-gamma invariants.",
             }
         )
 
@@ -2506,7 +2506,7 @@ class ScientificCertificationHarness:
         lines.append("")
 
         # 4.8 Scenario & Traded Risk
-        lines.append("### 4.8 Scenario & Traded Risk — Known-Answer Regulatory Stress")
+        lines.append("### 4.8 Scenario & Traded Risk — Known-Answer Reference Stress")
         lines.append("| Stress Model | Scenario Specification | Repricing Method | Repricing Consistency | Monotonicity Check |")
         lines.append("| :--- | :--- | :--- | :---: | :---: |")
         lines.append(r"| **gate6_asset_tail_shock** | Equity $-20\%$, Credit $+50\%$, Rates $-1\%$ | Delta-Gamma | **1.0000** | **PASS** (Loss 20% > Loss 10%) |")

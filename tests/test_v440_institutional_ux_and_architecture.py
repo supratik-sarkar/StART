@@ -111,7 +111,7 @@ def test_scenario_integrity_diagnostic_real_spec():
 
 
 def test_deterministic_governance_disposition_evaluation():
-    """Verify evaluate_deterministic_governance_disposition derives correct institutional disposition."""
+    """Verify evaluate_deterministic_governance_disposition derives correct review outcome."""
     bundle_market = ReviewContextBundle(
         mode="single_domain",
         domains=(ReviewDomain.MARKET,),

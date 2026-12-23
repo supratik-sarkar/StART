@@ -1,7 +1,7 @@
 """Control frameworks and coverage.
 
-A review that satisfies a reviewer and a review that satisfies an examiner are
-not automatically the same review. The gap between them is usually not analytic
+A sound analysis and a review that somebody else can check are not
+automatically the same thing. The gap between them is usually not analytic
 rigour — it is traceability: which specific expectation does this piece of work
 discharge, and where is the evidence that it did?
 
@@ -13,16 +13,16 @@ so an uncovered expectation is a fact about the review, not an opinion about it.
 Two deliberate limits, stated plainly because tools in this space routinely
 overclaim:
 
-* These mappings are **interpretations**, not legal advice, and not a
-  certification of compliance. They exist to make an argument auditable, and
+* These mappings are **interpretations**, not a certification of anything.
+  They exist to make an argument checkable, and
   they are versioned so a reviewer can see which interpretation was in force
   when a review was sealed.
 * Coverage means *a dimension was examined and produced evidence*. It does not
   mean the evidence was adequate. Adequacy is a judgement, and this module does
   not pretend to make it.
 
-The core evaluation and independent review sets are encoded by StART. Every other
-entry refers to published guidance or a public standard.
+Sets issued by "StART" restate widely published good practice in StART's own
+words. The NIST and ISO entries refer to those public standards by name.
 
 Standard library only.
 """
@@ -46,7 +46,7 @@ __all__ = [
 
 #: Version of the interpretation encoded here. Stamped into every coverage
 #: report and every seal, so a future reader knows which reading was applied.
-MAPPING_VERSION = "2026.12-1"
+MAPPING_VERSION = "2026.12-2"
 
 
 @dataclass(frozen=True)
@@ -175,70 +175,70 @@ _FRAMEWORKS: tuple[ControlFramework, ...] = (
         ),
     ),
     ControlFramework(
-        id="bcbs_239",
-        label="BCBS 239 — Principles for effective risk data aggregation and reporting",
-        issuer="Basel Committee on Banking Supervision",
+        id="data_aggregation",
+        label="Data aggregation practice",
+        issuer="StART",
         scope="Data architecture, accuracy, completeness, timeliness, adaptability.",
         expectations=(
             Expectation(
-                id="bcbs239.accuracy",
+                id="data_aggregation.accuracy",
                 text="Risk data aggregation must be accurate and reliable, with controls "
                 "as strong as those over accounting data.",
                 dimensions=("data_quality_lineage", "implementation_verification"),
                 requires_all=True,
             ),
             Expectation(
-                id="bcbs239.completeness",
+                id="data_aggregation.completeness",
                 text="Capture and aggregate all material risk data across the group.",
                 dimensions=("data_quality_lineage", "use_boundary"),
             ),
             Expectation(
-                id="bcbs239.adaptability",
+                id="data_aggregation.adaptability",
                 text="Generate aggregated data to meet ad hoc requests, including under stress.",
                 dimensions=("stress_scenario", "reproducibility"),
             ),
         ),
     ),
     ControlFramework(
-        id="eu_ai_act",
-        label="EU AI Act — obligations for high-risk AI systems",
-        issuer="European Union",
-        scope="Risk management, data governance, transparency, human oversight, "
+        id="ai_system_lifecycle",
+        label="AI system lifecycle practice",
+        issuer="StART",
+        scope="Lifecycle control, data quality, transparency, human oversight, "
         "robustness and accuracy, logging.",
         expectations=(
             Expectation(
-                id="ai_act.risk_mgmt",
+                id="ai_lifecycle.risk_mgmt",
                 text="Establish a continuous risk management system across the lifecycle.",
                 dimensions=("conceptual_soundness", "monitoring", "change_control"),
             ),
             Expectation(
-                id="ai_act.data_governance",
+                id="ai_lifecycle.data_governance",
                 text="Training, validation and testing data must be relevant, "
                 "representative and examined for bias.",
                 dimensions=("data_quality_lineage", "bias_fairness"),
                 requires_all=True,
             ),
             Expectation(
-                id="ai_act.transparency",
+                id="ai_lifecycle.transparency",
                 text="Operation must be sufficiently transparent for deployers to "
                 "interpret output and use it appropriately.",
                 dimensions=("explainability", "use_boundary", "documentation_completeness"),
             ),
             Expectation(
-                id="ai_act.oversight",
+                id="ai_lifecycle.oversight",
                 text="Enable effective human oversight, including the ability to disregard "
                 "or reverse output.",
                 dimensions=("output_consumption", "use_boundary"),
                 requires_all=True,
             ),
             Expectation(
-                id="ai_act.robustness",
+                id="ai_lifecycle.robustness",
                 text="Achieve appropriate accuracy, robustness and cybersecurity, and "
                 "resist attempts to alter use or performance.",
                 dimensions=("robustness_adversarial", "accuracy_calibration", "stability"),
             ),
             Expectation(
-                id="ai_act.logging",
+                id="ai_lifecycle.logging",
                 text="Automatically record events over the lifetime of the system to a "
                 "degree appropriate to its purpose.",
                 dimensions=("reproducibility", "monitoring", "change_control"),
@@ -297,63 +297,63 @@ _FRAMEWORKS: tuple[ControlFramework, ...] = (
         ),
     ),
     ControlFramework(
-        id="ecoa_reg_b",
-        label="ECOA / Regulation B — adverse action and non-discrimination",
-        issuer="CFPB (implementing ECOA)",
+        id="decision_fairness",
+        label="Decision reasons and fairness practice",
+        issuer="StART",
         scope="Credit decisions affecting individuals.",
         expectations=(
             Expectation(
-                id="regb.reasons",
-                text="Provide specific and accurate principal reasons for adverse action.",
+                id="decision_fairness.reasons",
+                text="Give specific and accurate principal reasons for an unfavourable decision.",
                 dimensions=("explainability",),
                 requires_all=True,
             ),
             Expectation(
-                id="regb.disparity",
-                text="Avoid discrimination on a prohibited basis, including through proxies.",
+                id="decision_fairness.disparity",
+                text="Avoid unfair differences between groups, including through proxies.",
                 dimensions=("bias_fairness",),
                 requires_all=True,
             ),
         ),
     ),
     ControlFramework(
-        id="basel_frtb",
-        label="Basel — Minimum capital requirements for market risk (FRTB)",
-        issuer="Basel Committee on Banking Supervision",
+        id="market_model_practice",
+        label="Market model practice",
+        issuer="StART",
         scope="Internal models approach, backtesting, P&L attribution.",
         expectations=(
             Expectation(
-                id="frtb.backtest",
+                id="market_model.backtest",
                 text="Backtest risk measures against realised outcomes with defined exception thresholds.",
                 dimensions=("outcomes_analysis",),
                 requires_all=True,
             ),
             Expectation(
-                id="frtb.pla",
+                id="market_model.pla",
                 text="Demonstrate alignment between front-office and risk-model P&L.",
                 dimensions=("benchmarking", "implementation_verification"),
             ),
             Expectation(
-                id="frtb.factors",
+                id="market_model.factors",
                 text="Justify risk-factor selection and modellability.",
                 dimensions=("conceptual_soundness", "data_quality_lineage"),
             ),
         ),
     ),
     ControlFramework(
-        id="ifrs9_cecl",
-        label="IFRS 9 / CECL — expected credit loss measurement",
-        issuer="IASB / FASB",
+        id="forward_looking_loss",
+        label="Forward-looking loss practice",
+        issuer="StART",
         scope="Forward-looking impairment estimation.",
         expectations=(
             Expectation(
-                id="ecl.forward_looking",
+                id="forward_loss.forward_looking",
                 text="Incorporate reasonable and supportable forward-looking information, "
                 "including multiple scenarios.",
                 dimensions=("stress_scenario", "assumption_validity"),
             ),
             Expectation(
-                id="ecl.overlays",
+                id="forward_loss.overlays",
                 text="Support and govern post-model adjustments and management overlays.",
                 dimensions=("output_consumption", "documentation_completeness"),
                 requires_all=True,
@@ -361,19 +361,19 @@ _FRAMEWORKS: tuple[ControlFramework, ...] = (
         ),
     ),
     ControlFramework(
-        id="interagency_tprm",
-        label="Interagency Guidance on Third-Party Relationships: Risk Management (2023)",
-        issuer="Federal Reserve, FDIC, OCC",
+        id="third_party_practice",
+        label="Third-party model practice",
+        issuer="StART",
         scope="Third-party lifecycle risk management.",
         expectations=(
             Expectation(
-                id="tprm.diligence",
+                id="third_party.diligence",
                 text="Conduct due diligence proportionate to the risk of the activity.",
                 dimensions=("third_party_diligence",),
                 requires_all=True,
             ),
             Expectation(
-                id="tprm.monitoring",
+                id="third_party.monitoring",
                 text="Monitor third-party performance and changes throughout the relationship.",
                 dimensions=("monitoring", "change_control"),
             ),
@@ -388,22 +388,22 @@ FRAMEWORKS: dict[str, ControlFramework] = {f.id: f for f in _FRAMEWORKS}
 #: silently reporting full coverage of a framework nobody mapped.
 UNMAPPED_FRAMEWORKS: frozenset[str] = frozenset(
     {
-        "basel_irb",
-        "basel_lcr_nsfr",
-        "basel_icaap",
-        "basel_irrbb",
-        "basel_pruval",
-        "basel_sma",
-        "ccar_dfast",
-        "ifrs13",
-        "bsa_aml",
-        "ofac_sanctions",
-        "fatf_recommendations",
-        "ngfs_scenarios",
-        "tcfd_issb",
-        "pra_ss1_23",
-        "ecb_trim",
-        "eu_dora",
+        "credit_parameter_practice",
+        "liquidity_horizon_practice",
+        "capital_planning_practice",
+        "rate_sensitivity_practice",
+        "prudent_valuation_practice",
+        "loss_event_practice",
+        "scenario_projection_practice",
+        "fair_value_practice",
+        "transaction_monitoring_practice",
+        "screening_practice",
+        "typology_coverage_practice",
+        "climate_scenario_practice",
+        "climate_disclosure_practice",
+        "inventory_practice",
+        "review_cycle_practice",
+        "operational_resilience_practice",
         "nist_csf",
         "iso_27001",
     }
@@ -500,7 +500,7 @@ def coverage_report(
         "overall_coverage_ratio": round(total_covered / total_expectations, 4) if total_expectations else 0.0,
         "caveat": (
             "Coverage means a dimension was examined and produced evidence. It is not an "
-            "assessment of whether that evidence was sufficient, and it is not a compliance "
-            "certification."
+            "assessment of whether that evidence was sufficient, and it does not certify "
+            "anything."
         ),
     }

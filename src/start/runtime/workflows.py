@@ -687,7 +687,7 @@ def _build_canonical_workflow_specs() -> dict[str, WorkflowExecutionSpec]:
                 ("step-performance", "Imbalance classification performance", "test", "PR-AUC, ROC-AUC, and confusion matrix", pred_sup),
                 ("step-xai", "Anomaly attribution & feature drivers", "test", "Permutation importance and risk factor ranking", pred_xai),
                 ("step-evidence", "Commit evidence", "evidence", "Commit immutable fraud evaluation EvidenceRecords", ()),
-                ("step-governance", "Sign-off", "governance", "Fraud model risk governance sign-off", ()),
+                ("step-governance", "Sign-off", "governance", "Fraud model governance sign-off", ()),
             ],
         ),
     }

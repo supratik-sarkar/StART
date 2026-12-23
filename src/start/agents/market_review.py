@@ -2126,7 +2126,7 @@ class EvidenceCriticAgent(BaseAgent):
 
 
 class GovernanceAgent(BaseAgent):
-    """Institutional Model Risk Management (MRM) Sign-Off Governance Agent.
+    """Sign-off governance agent.
 
     Strict invariant:
     Sole entity authorized to produce: ACCEPT, ACCEPT_WITH_CONDITIONS, REMEDIATE, ESCALATE, INSUFFICIENT_EVIDENCE.

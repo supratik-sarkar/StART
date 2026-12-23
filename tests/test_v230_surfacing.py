@@ -32,7 +32,7 @@ def _run():
     return out_root, out
 
 
-def test_dashboard_embeds_mrm_and_validation():
+def test_dashboard_embeds_signoff_and_validation():
     out_root, _ = _run()
     md = open(glob.glob(f"{out_root}/dashboards/*/dashboard.md")[0]).read()
     assert "MRM Signoff Decision" in md
@@ -42,19 +42,19 @@ def test_dashboard_embeds_mrm_and_validation():
 def test_transcript_json_has_signoff_and_validation():
     out_root, _ = _run()
     d = json.load(open(glob.glob(f"{out_root}/transcripts/*/transcript.json")[0]))
-    assert d.get("mrm_signoff") is not None
+    assert d.get("release_signoff") is not None
     assert d.get("validation_review") is not None
-    assert d["mrm_signoff"]["verdict"] in ("READY", "READY WITH CONDITIONS", "NOT READY")
+    assert d["release_signoff"]["verdict"] in ("READY", "READY WITH CONDITIONS", "NOT READY")
 
 
 def test_transcript_md_has_sections():
     out_root, _ = _run()
     md = open(glob.glob(f"{out_root}/transcripts/*/transcript.md")[0]).read()
-    assert "MRM signoff decision" in md
+    assert "Sign-off decision" in md
     assert "ValidationAgent review" in md
 
 
 def test_session_carries_validation_and_signoff():
     _, out = _run()
-    assert out.review_session.mrm_signoff is not None
+    assert out.review_session.release_signoff is not None
     assert out.review_session.validation_review is not None

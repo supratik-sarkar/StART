@@ -82,7 +82,7 @@ def render_loss_curve_artifact(
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" style="background:#0e1117; font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif;">',
         '  <rect width="100%" height="100%" fill="#0e1117"/>',
         f'  <text x="{width // 2}" y="32" fill="#e6edf3" font-size="16" font-weight="bold" text-anchor="middle">Deep Learning Training &amp; Validation Loss Curves</text>',
-        f'  <text x="{width // 2}" y="50" fill="#8b949e" font-size="11" text-anchor="middle">Model Risk Architecture — Convergence &amp; Overfitting Diagnostics</text>',
+        f'  <text x="{width // 2}" y="50" fill="#8b949e" font-size="11" text-anchor="middle">Model Architecture — Convergence &amp; Overfitting Diagnostics</text>',
     ]
 
     for i in range(5):

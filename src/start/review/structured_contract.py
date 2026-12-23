@@ -1,6 +1,6 @@
 """Structured Reviewer Output Contract and Deterministic Value Hydration.
 
-Machine-first Pydantic contract for MRM reviewer checkpoints. The LLM asserts
+Machine-first Pydantic contract for reviewer checkpoints. The LLM asserts
 qualitative findings referencing exact EvidenceRecord IDs and canonical metric paths.
 All numeric values, units, and display representations are deterministically
 hydrated by StART from immutable EvidenceRecords.
@@ -54,9 +54,9 @@ __all__ = [
 
 
 class CheckpointDegradationPolicy(StrEnum):
-    """Explicit MRM failure policy for reviewer interactions at review checkpoints.
+    """Explicit failure policy for reviewer interactions at review checkpoints.
 
-    Strict MRM invariants:
+    Strict invariants:
     - REQUIRE_VALID_AGENT_RESPONSE: Model narrative or sign-off is mandatory. Any invalid
       structured response MUST fail closed and disallow deterministic continuation.
     - ALLOW_EVIDENCE_ONLY_DEGRADATION: Reviewer interaction is informational/interpretive.
@@ -96,7 +96,7 @@ def get_checkpoint_degradation_policy(
 ) -> CheckpointDegradationPolicy:
     """Resolve the effective degradation policy for an interaction at a checkpoint.
 
-    Strict MRM rules per Gate specifications:
+    Strict rules per Gate specifications:
     1. Overrides ('O'), challenges ('C'), decisions ('A'), and formal sign-offs are NEVER degradable.
     2. Checkpoints marked REQUIRE_VALID_AGENT_RESPONSE (e.g. governance_signoff, scenario_stress)
        are NEVER degradable under any action.
@@ -203,7 +203,7 @@ class FindingType(StrEnum):
     DIAGNOSTIC_FINDING = "DIAGNOSTIC_FINDING"
     STATISTICAL_NON_REJECTION = "STATISTICAL_NON_REJECTION"
     STATISTICAL_REJECTION = "STATISTICAL_REJECTION"
-    UNRESOLVED_MODEL_RISK = "UNRESOLVED_MODEL_RISK"
+    UNRESOLVED_MODEL_CONCERN = "UNRESOLVED_MODEL_CONCERN"
     EVIDENCE_GAP = "EVIDENCE_GAP"
     CRITERION_REQUIRED = "CRITERION_REQUIRED"
     CROSS_ANALYTICAL_DEPENDENCY = "CROSS_ANALYTICAL_DEPENDENCY"
@@ -696,7 +696,7 @@ def render_structured_response_markdown(hydrated: HydratedReviewerResponse) -> s
         if f.criterion_status != CriterionStatus.EVIDENCE_ONLY:
             lines.append(f"  - *Criterion Status*: `{f.criterion_status.value}`")
         if f.unresolved_reason:
-            lines.append(f"  - *Unresolved Model Risk*: {f.unresolved_reason}")
+            lines.append(f"  - *Unresolved Concern*: {f.unresolved_reason}")
 
     lines.append("")
     lines.append("#### Overall Assessment")
@@ -753,7 +753,7 @@ class ReviewerAssessment(BaseModel):
     observations: list[ReviewerObservation] = Field(
         default_factory=list, description="Groundable evidence observations"
     )
-    concerns: list[str] = Field(default_factory=list, description="Identified model risk concerns")
+    concerns: list[str] = Field(default_factory=list, description="Identified model concerns")
     missing_criteria: list[str] = Field(
         default_factory=list, description="Unmet criteria or missing evidence"
     )
@@ -868,7 +868,7 @@ def format_assessment_markdown(assessment: ReviewerAssessment) -> str:
         lines.append("")
 
     if assessment.concerns:
-        lines.append("#### Model Risk Concerns")
+        lines.append("#### Model Concerns")
         for c in assessment.concerns:
             lines.append(f"- {c}")
         lines.append("")

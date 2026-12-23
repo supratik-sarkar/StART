@@ -31,12 +31,12 @@ from start.providers.model_discovery import (
 def test_generation_request_is_provider_neutral():
     """Verify GenerationRequest uses semantic output_token_budget and no provider keywords."""
     req = GenerationRequest(
-        prompt="Analyze model risk",
+        prompt="Analyze model behaviour",
         system="You are a reviewer",
         output_token_budget=2048,
         temperature=0.0,
     )
-    assert req.prompt == "Analyze model risk"
+    assert req.prompt == "Analyze model behaviour"
     assert req.system == "You are a reviewer"
     assert req.output_token_budget == 2048
     assert req.temperature == 0.0
@@ -74,7 +74,7 @@ def test_openai_gpt_5_mini_uses_responses_api_with_no_max_tokens(monkeypatch):
     mock_client = MagicMock()
     mock_response = MagicMock()
     mock_response.id = "resp_live_12345"
-    mock_response.output_text = "Verified model risk evidence [EV-TEST-1]."
+    mock_response.output_text = "Verified model evidence [EV-TEST-1]."
     mock_response.usage.input_tokens = 50
     mock_response.usage.output_tokens = 20
 
@@ -90,7 +90,7 @@ def test_openai_gpt_5_mini_uses_responses_api_with_no_max_tokens(monkeypatch):
         output_token_budget=1024,
     )
 
-    assert result == "Verified model risk evidence [EV-TEST-1]."
+    assert result == "Verified model evidence [EV-TEST-1]."
     assert provider.last_response_id == "resp_live_12345"
     assert provider.last_input_tokens == 50
     assert provider.last_output_tokens == 20

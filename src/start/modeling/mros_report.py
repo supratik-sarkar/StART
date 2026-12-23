@@ -1,4 +1,4 @@
-"""Proof-carrying report for the Model-Risk Operating System review.
+"""Proof-carrying report for the Model Review Operating System review.
 
 Explicitly states task type, target column(s), modality, recommended family,
 cohort metrics, the evidence table, the full visible stage timeline, the
@@ -25,7 +25,7 @@ def render_mros_report(
     stage_events: list[Any],
 ) -> str:
     lines: list[str] = [
-        f"# StART Model-Risk Review — `{run_id}`",
+        f"# StART Model Review — `{run_id}`",
         "",
         "## Review summary",
         f"- Task type: **{inference.task_type}**",

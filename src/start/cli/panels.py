@@ -5,7 +5,7 @@ Standardized presentation layer across StART CLI workflows:
   2. Agent activity stream
   3. Performance & metrics panel
   4. Evidence ledger view
-  5. Regulatory governance & MRM alignment
+  5. Governance & sign-off alignment
   6. Narrative invariance attestation
   7. Merkle review seal & leaf breakdown
   8. AI-engineering adapter table

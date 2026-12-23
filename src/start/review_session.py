@@ -142,7 +142,7 @@ class ReviewSession:
     # free-form clarifications the user supplied (e.g. cost priority text)
     clarifications: list[str] = field(default_factory=list)
     challenges: list[Challenge] = field(default_factory=list)
-    mrm_signoff: dict[str, Any] | None = None
+    release_signoff: dict[str, Any] | None = None
     validation_review: dict[str, Any] | None = None
     adjudications: list[dict[str, Any]] = field(default_factory=list)
 
@@ -259,7 +259,7 @@ class ReviewSession:
                 "closed": len(self.closed_challenges()),
                 "unresolved": len(self.unresolved_challenges()),
             },
-            "mrm_signoff": self.mrm_signoff,
+            "release_signoff": self.release_signoff,
             "validation_review": self.validation_review,
             "adjudications": list(self.adjudications),
         }
@@ -278,6 +278,6 @@ class ReviewSession:
                 "unresolved": len(self.unresolved_challenges()),
             },
             "validation_review": self.validation_review or {},
-            "mrm_signoff": self.mrm_signoff or {},
+            "release_signoff": self.release_signoff or {},
             "adjudications": list(self.adjudications),
         }

@@ -89,13 +89,13 @@ Expected: **Initial Validation**
 ## Business Context
 
 ```text
-This is an independent validation of a high-materiality market risk and portfolio analytics framework used to assess the daily risk profile of a diversified multi-asset portfolio.
+This is an independent review of a high-impact market risk and portfolio analytics framework used to assess the daily risk profile of a diversified multi-asset portfolio.
 
 The framework supports portfolio construction challenge, volatility and diversification analysis, covariance estimation, factor attribution, VaR and tail-risk assessment, scenario and reverse-stress analysis, risk monitoring, escalation, and governance reporting.
 
 The review should assess methodological soundness, numerical stability, data integrity, portfolio constraints, covariance structure, attribution reconciliation, VaR exception behavior, tail dependence, scenario sensitivity, and traceability.
 
-Successful execution or failure to reject an individual statistical test is not sufficient for model validation. Unsupported assumptions, unstable estimates, unresolved sensitivities, unexplained residuals, negative validation evidence, or insufficient governance criteria must remain visible.
+Successful execution or failure to reject an individual statistical test is not sufficient evidence that a model is sound. Unsupported assumptions, unstable estimates, unresolved sensitivities, unexplained residuals, negative validation evidence, or insufficient governance criteria must remain visible.
 
 Deterministic StART engines are the source of quantitative results. The AI reviewer may interpret and challenge those results but must not invent arithmetic, thresholds, or unsupported conclusions.
 
@@ -105,7 +105,7 @@ END
 ## Reviewer Clarification
 
 ```text
-Act as an independent model-risk reviewer.
+Act as an independent model reviewer.
 
 Prioritize methodological validity, implementation correctness, numerical stability, sensitivity, reproducibility, interpretability, and auditability.
 
@@ -119,7 +119,7 @@ PSD repair is not equivalent to covariance-model validation.
 
 RECORDED is not equivalent to PASS.
 
-Distinguish deterministic evidence, methodological interpretation, unresolved model risk, and conclusions that would require an explicit external materiality criterion.
+Distinguish deterministic evidence, methodological interpretation, unresolved model uncertainty, and conclusions that would require an explicit external materiality criterion.
 
 Do not invent numerical thresholds or external standards.
 
@@ -147,7 +147,7 @@ END
 ```text
 Potential limitations include covariance instability, optimizer sensitivity, factor misspecification, attribution residuals, VaR exception clustering, missing-data sensitivity, scenario dependence, reverse-stress interpretation, and numerical degeneracy.
 
-Shrinkage, regularization, or PSD repair should not automatically be interpreted as model validation.
+Shrinkage, regularization, or PSD repair should not automatically be interpreted as evidence that a model is sound.
 
 VaR non-rejection alone is insufficient for approval.
 
@@ -315,7 +315,7 @@ c
 Then paste:
 
 ```text
-Challenge the VaR result using the registered non-mutating exception-duration or dependence diagnostic. Determine whether clustering or inter-exception timing reveals model risk that unconditional exception frequency alone would miss. Preserve the distinction between statistical evidence and model acceptance.
+Challenge the VaR result using the registered non-mutating exception-duration or dependence diagnostic. Determine whether clustering or inter-exception timing reveals a weakness that unconditional exception frequency alone would miss. Preserve the distinction between statistical evidence and model acceptance.
 ```
 
 Expected:
@@ -460,7 +460,7 @@ q
 Then paste:
 
 ```text
-Synthesize the strongest cross-analytical model-risk concern across portfolio construction, covariance, attribution, VaR, and scenario evidence. Identify where individually reasonable results do not justify unconditional approval when considered jointly. Separate deterministic evidence, methodological dependency, unresolved risk, and conclusions that require an external materiality criterion.
+Synthesize the strongest cross-analytical model concern across portfolio construction, covariance, attribution, VaR, and scenario evidence. Identify where individually reasonable results do not justify unconditional approval when considered jointly. Separate deterministic evidence, methodological dependency, unresolved risk, and conclusions that require an external materiality criterion.
 ```
 
 ## Challenge committee synthesis
@@ -539,7 +539,7 @@ q
 Then paste:
 
 ```text
-Before final sign-off, summarize the strongest evidence supporting continued use and the strongest unresolved evidence arguing against unconditional approval. Separate implementation verification, deterministic analytical findings, statistical validation results, unresolved model risk, and governance criteria.
+Before final sign-off, summarize the strongest evidence supporting continued use and the strongest unresolved evidence arguing against unconditional approval. Separate implementation verification, deterministic analytical findings, statistical validation results, unresolved model uncertainty, and governance criteria.
 ```
 
 ## Challenge unconditional approval
@@ -604,7 +604,7 @@ in the principal acceptance run.
 If override UX is tested later in a disposable run, suggested rationale:
 
 ```text
-Reviewer override entered solely to verify interactive override provenance and state transition behavior. This is a workflow-validation action and must not be interpreted as a substantive change to the underlying deterministic model-risk evidence.
+Reviewer override entered solely to verify interactive override provenance and state transition behavior. This is a workflow-validation action and must not be interpreted as a substantive change to the underlying deterministic evidence.
 ```
 
 ---

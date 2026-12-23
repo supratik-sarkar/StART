@@ -325,7 +325,7 @@ def test_structured_reviewer_contract_and_hydration():
     md = format_assessment_markdown(hydrated)
     assert "### Review Assessment: Portfolio Risk & Volatility Assumptions" in md
     assert "**[EV-PORT12345678]** (`portfolio.risk_statistics.annualised_volatility` `3.7706%`)" in md
-    assert "#### Model Risk Concerns" in md
+    assert "#### Model Concerns" in md
     assert "Potential parameter estimation error under market stress." in md
 
 

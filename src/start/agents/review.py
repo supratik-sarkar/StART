@@ -24,7 +24,7 @@ from start.agents import (
     ChallengeAgent,
     EvidenceCriticAgent,
     GovernanceAgent,
-    ModelRiskFindingAgent,
+    ModelFindingAgent,
     SignoffAgent,
     TestSuggestionAgent,
 )
@@ -58,7 +58,7 @@ def _deterministic_sections(records: list[EvidenceRecord], ctx: Any = None) -> d
             *by_status[:8],
         ],
         "suggested_tests": TestSuggestionAgent().suggest(records, ctx),
-        "findings": ModelRiskFindingAgent().findings(records),
+        "findings": ModelFindingAgent().findings(records),
         "challenge_memo": ChallengeAgent().challenge(records),
         "missing_evidence": skipped or ["No planned tests were skipped in this run."],
         "governance": governance_items

@@ -116,7 +116,7 @@ _KINDS: tuple[RiskObjectKind, ...] = (
         id="deterministic_calculator",
         label="Deterministic calculator",
         description="Closed-form computation: pricing formula, capital calculation, "
-        "accrual engine, regulatory ratio.",
+        "accrual engine, fixed ratio.",
         capabilities=CapabilityProfile(
             is_fitted=False,
             produces_scores=True,
@@ -168,7 +168,7 @@ _KINDS: tuple[RiskObjectKind, ...] = (
     RiskObjectKind(
         id="rules_engine",
         label="Rules engine",
-        description="Deterministic decision logic: AML/sanctions typologies, fraud rules, "
+        description="Deterministic decision logic: screening typologies, fraud rules, "
         "eligibility and limit checks.",
         capabilities=CapabilityProfile(
             is_fitted=False,

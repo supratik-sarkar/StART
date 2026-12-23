@@ -20,7 +20,7 @@ class ThresholdSource(StrEnum):
     """Provenance origin for any numerical threshold or boundary test."""
 
     USER_POLICY = "user_policy"
-    REGULATORY_RULE = "regulatory_rule"
+    EXTERNAL_RULE = "external_rule"
     TEST_SPECIFICATION = "test_specification"
     MODEL_CONTRACT = "model_contract"
     SCENARIO_PARAMETER = "scenario_parameter"
@@ -336,7 +336,7 @@ class ChallengeResolution:
     finding_ids: tuple[str, ...] = ()
     limitations: tuple[str, ...] = ()
     waiver_provenance: str | None = None
-    decision_criterion: str = "NONE"  # USER_POLICY | MODEL_CONTRACT | REGULATORY_RULE | NONE
+    decision_criterion: str = "NONE"  # USER_POLICY | MODEL_CONTRACT | EXTERNAL_RULE | NONE
     decision_threshold: Any = None
     tool_request: str | None = None
     tool_parameters: dict[str, Any] = field(default_factory=dict)

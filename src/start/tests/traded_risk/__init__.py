@@ -96,7 +96,7 @@ TRAFFIC_LIGHT_BANDS: tuple[tuple[int, int, str], ...] = (
 #: Silverman's rule-of-thumb multiplier.
 SILVERMAN_FACTOR = 1.06
 
-_SHORT_RATE_STRIPES = ("market", "treasury_irrbb")
+_SHORT_RATE_STRIPES = ("market", "interest_rate")
 _MARKET_STRIPES = ("market",)
 _OBJECTS = ("deterministic_calculator", "statistical_model")
 
@@ -973,7 +973,7 @@ def var_traffic_light(ctx: Any, pnl_source: str = "actual", strict_applicability
 
     The 0-4 / 5-9 / 10+ bands are calibrated to **250 observations at 99%**. Applying
     them to a different sample size or confidence level would be a generic classifier
-    wearing regulatory clothing, so outside that configuration the test SKIPs rather
+    dressed up as a standard, so outside that configuration the test SKIPs rather
     than reusing the bands.
     """
     sequence, reason = _sequence_or_reason(ctx, pnl_source)
@@ -1030,7 +1030,7 @@ def var_traffic_light(ctx: Any, pnl_source: str = "actual", strict_applicability
         limitations=[
             "This implements the HISTORICAL/CLASSICAL traffic-light backtesting rule "
             "and is NOT a complete implementation of the current Basel/FRTB market-risk "
-            "capital framework. No capital multiplier or regulatory conclusion follows "
+            "capital framework. No capital multiplier or external conclusion follows "
             "from this classification.",
             f"The bands are calibrated to {TRAFFIC_LIGHT_N} observations at "
             f"{TRAFFIC_LIGHT_CONFIDENCE:.0%} and are not reused as a generic "

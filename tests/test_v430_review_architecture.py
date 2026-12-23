@@ -50,7 +50,7 @@ def test_no_composite_or_technology_domain_values():
         "market_treasury",
         "deep_learning",
         "traditional_ml",
-        "integrated_model_risk",
+        "integrated_model_review",
         "genai",
         "genai_agentic",
     ):

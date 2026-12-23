@@ -1,6 +1,6 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # StART — Model-Risk Review (the operating system)
+# MAGIC # StART — Model Review (the operating system)
 # MAGIC Data-first review: discovery → target → task → split → feature
 # MAGIC engineering → recommendation → execution → metrics → explainability →
 # MAGIC sensitivity → robustness → evidence → agentic challenge/governance/

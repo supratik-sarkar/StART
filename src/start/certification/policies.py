@@ -194,7 +194,7 @@ class DeterministicPolicyRunner:
                 xai_methods=["scenario_factor_attribution"],
                 sensitivity_mode="parallel_basket",
                 hyperparameters={"shocks": {"equity": -0.20, "credit_spread": 0.50, "rates": -0.01}},
-                rationale="Gate-6/6A regulatory asset tail stress shock specification.",
+                rationale="Gate-6/6A reference asset tail stress shock specification.",
             )
 
         else:

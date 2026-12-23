@@ -285,7 +285,7 @@ LEGACY_METADATA: dict[str, tuple[str, tuple[str, ...], tuple[str, ...], tuple[st
         "mapped to explainability, accuracy_calibration or conceptual_soundness: "
         "citation coverage says nothing about whether the underlying claims are "
         "correct, only whether they are attributed. Stripe is ai_genai, not model — "
-        "forcing it into model-risk dimensions merely because every test should have "
+        "forcing it into review dimensions merely because every test should have "
         "metadata is exactly the false-coverage failure this backfill exists to avoid.",
     ),
 }

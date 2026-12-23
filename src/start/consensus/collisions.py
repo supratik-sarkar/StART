@@ -419,7 +419,7 @@ def adjudicate_collisions_interactive(
     out(f"\n{'=' * 78}")
     out(" ⚖  ST-ART HUMAN ADJUDICATION COUNCIL")
     out(" The machine detected conflicts between agent recommendations.")
-    out(" As the designated Model Risk Officer, you must choose the resolution.")
+    out(" As the lead reviewer, you must choose the resolution.")
     out(f"{'=' * 78}\n")
 
     for i, col in enumerate(collisions, 1):
@@ -436,7 +436,7 @@ def adjudicate_collisions_interactive(
         out("  [1] Uphold Agent A position")
         out("  [2] Uphold Agent B position")
         out("  [3] Both partially valid (reconcile with notes)")
-        out("  [4] Defer to Senior Model Risk Committee (BLOCKS sign-off)")
+        out("  [4] Defer to Senior Review Committee (BLOCKS sign-off)")
         out("  [5] Reject whole run (TERMINATES review)")
 
         choice_map = {

@@ -138,7 +138,7 @@ def render_dl_report(
     for title, items in (
         ("Reviewer summary / plan", agent_review.review_plan),
         ("Suggested next tests", agent_review.suggested_tests),
-        ("Model-risk findings", agent_review.findings),
+        ("Model findings", agent_review.findings),
         ("Challenger memo", agent_review.challenge_memo),
         ("Missing evidence", agent_review.missing_evidence),
         ("Governance assessment", agent_review.governance),

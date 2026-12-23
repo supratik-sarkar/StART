@@ -594,7 +594,7 @@ export const InvestigationCanvas: React.FC<InvestigationCanvasProps> = ({
               {activeLensId === 'home' ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="rec-card">
-                    <h4 className="rec-card-title mb-2">Model Risk Summary</h4>
+                    <h4 className="rec-card-title mb-2">Model Review Summary</h4>
                     <p className="text-xs text-muted leading-relaxed">{manifest.description}</p>
                     <div className="rec-stats-grid mt-3">
                       <div className="rec-stat-box">

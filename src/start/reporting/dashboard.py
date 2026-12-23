@@ -260,8 +260,8 @@ def render_dashboard_md(model: DashboardModel) -> str:
                 lines += ["", "**Business interpretation**", ""]
                 lines += [f"- {b}" for b in vr["business_interpretation"]]
 
-        # v2.3.0 #11/#12: MRM-grade signoff
-        ms = rj.get("mrm_signoff")
+        # v2.3.0 #11/#12: evidence-weighted signoff
+        ms = rj.get("release_signoff")
         if ms:
             lines += [
                 "",

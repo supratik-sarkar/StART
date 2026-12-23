@@ -102,7 +102,7 @@ _CANONICAL_CONTEXT_SPECS: dict[str, ExecutionContextSpec] = {
         kind="dataset",
         description=(
             "Seeded tabular binary classification benchmark for "
-            "predictive risk model validation."
+            "predictive model evaluation."
         ),
         provenance="Built-in deterministic synthetic generator",
         shape="500 × 8",

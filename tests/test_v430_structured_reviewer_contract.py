@@ -118,7 +118,7 @@ def test_schema_valid_response():
                 "unresolved_reason": None,
             }
         ],
-        "overall_assessment": "The backtest meets all regulatory standards.",
+        "overall_assessment": "The backtest meets every external standard.",
     }
     resp = StructuredReviewerResponse.model_validate_json(json.dumps(payload))
     assert len(resp.findings) == 1
@@ -254,15 +254,15 @@ def test_cardinality_criterion_required_permits_zero():
 
 
 def test_cardinality_unresolved_cross_conditional_rules():
-    """11. UNRESOLVED_MODEL_RISK permits 0; CROSS_ANALYTICAL_DEPENDENCY and CONDITIONAL_CONCLUSION require >= 1."""
-    # UNRESOLVED_MODEL_RISK with 0 refs is allowed
+    """11. UNRESOLVED_MODEL_CONCERN permits 0; CROSS_ANALYTICAL_DEPENDENCY and CONDITIONAL_CONCLUSION require >= 1."""
+    # UNRESOLVED_MODEL_CONCERN with 0 refs is allowed
     f1 = ReviewerFinding(
         finding_id="F-01",
-        finding_type=FindingType.UNRESOLVED_MODEL_RISK,
+        finding_type=FindingType.UNRESOLVED_MODEL_CONCERN,
         conclusion="Structural tail risk remains unquantified.",
         evidence_refs=(),
     )
-    assert f1.finding_type == FindingType.UNRESOLVED_MODEL_RISK
+    assert f1.finding_type == FindingType.UNRESOLVED_MODEL_CONCERN
 
     # CROSS_ANALYTICAL_DEPENDENCY requires >= 1 ref
     with pytest.raises(ValidationError, match="requires at least one EvidenceMetricRef"):
