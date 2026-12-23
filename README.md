@@ -1,232 +1,141 @@
-# StART — Standardized Agentic Reusable Tests
+# StART
 
-### Evidence-Native Model Development and Review
+Check a machine-learning model, and keep a record of every result that shows if anyone changes it later.
 
-[![Release](https://img.shields.io/badge/release-v6.0.2-blue?style=flat)](https://github.com/supratik-sarkar/StART/releases/tag/v6.0.2)
-[![License](https://img.shields.io/badge/license-Apache--2.0-green?style=flat)](LICENSE)
-[![CI](https://img.shields.io/github/actions/workflow/status/supratik-sarkar/StART/core-ci.yml?branch=main&label=CI&style=flat)](https://github.com/supratik-sarkar/StART/actions/workflows/core-ci.yml)
-[![Governance](https://img.shields.io/badge/governance-OPA-blueviolet?style=flat&logo=open-policy-agent&logoColor=white)](src/start/certification/policies.py)
-[![Observability](https://img.shields.io/badge/observability-OpenTelemetry-orange?style=flat&logo=opentelemetry&logoColor=white)](src/start/telemetry/engineering_trace.py)
-[![X](https://img.shields.io/badge/X-%40SupratikSarkar__-000000?style=flat&logo=x&logoColor=white)](https://x.com/SupratikSarkar_)
+[![CI](https://github.com/supratik-sarkar/StART/actions/workflows/core-ci.yml/badge.svg)](https://github.com/supratik-sarkar/StART/actions/workflows/core-ci.yml)
 
-**LangGraph orchestrates. Agents reason. Deterministic engines calculate. EvidenceRecords prove. OPA governs. OpenTelemetry observes. Attestation seals the outcome.**
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/demo-dark.gif">
+  <img src="docs/images/demo-light.gif" alt="Terminal recording. Model A scores AUC 0.73 and nothing is found. Model B scores 0.99 and a leakage check flags the column exit_survey_sent. One stored AUC is then changed and the ledger finds the edit." width="620">
+</picture>
 
----
+StART stands for Standardized Agentic Reusable Tests. [Try it in the browser](https://start-mrt-gateway.sapman.workers.dev), or [watch the older walkthrough video](https://github.com/supratik-sarkar/StART/releases/download/v6.0.2/StART_v6.0.2_Zero_Cost_Demo_Master.mp4).
 
-## Demo
+## Why this matters
 
-[![StART Terminal & Artifact Board Demonstration](docs/media/start-demo-poster.png)](https://github.com/supratik-sarkar/StART/releases/download/v6.0.2/StART_v6.0.2_Zero_Cost_Demo_Master.mp4)
+A model with a surprisingly good score is often reading the answer from a column it will not have in real use. This is called leakage. A report may miss it, or somebody may tidy the number afterwards.
 
-*Interactive dual-pane demonstration: live terminal execution (~62%) alongside dynamic artifact board (~38%) across temporal deep learning, portfolio risk, and deterministic control plane.*
+StART runs the same set of checks on every model. Code calculates every number. A language model, if you connect one, may only explain the results, and each sentence with a number in it must point to a recorded result.
 
-[Watch the full demonstration (MP4) →](https://github.com/supratik-sarkar/StART/releases/download/v6.0.2/StART_v6.0.2_Zero_Cost_Demo_Master.mp4)
+## Results
 
-### Web Workbench
+**How strong must a leak be before it is noticed?** Each point is 50 made-up data sets of 2,000 customers.
 
-**[Open the StART Web Workbench →](https://start-mrt-gateway.sapman.workers.dev)**
-*Public demo · Rate limits may apply*
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/detection-dark.png">
+  <img src="docs/images/detection-light.png" alt="Line chart. Leaks that match the answer up to 92 percent of the time are never flagged. At 95 percent, 56 percent of runs are flagged. From 96 percent upwards every run is flagged. With no leak, 0 of 50 runs are flagged." width="620">
+</picture>
 
----
+A column that copies the answer 96% of the time or more was always flagged, and clean data never was. A column that copies it 90% of the time was always **missed**. The checks use a fixed limit of 0.95, which catches blatant leaks and lets weaker ones through.
 
-## Why StART?
+**Which edits to a finished ledger are caught?** 50 tries of each.
 
-**StART is an evidence-native development and review workbench in which agents contribute reasoning while deterministic engines retain quantitative authority. Evidence, human challenge, grounding, governance, policy, and attestation remain inspectable throughout the run.**
+| Edit | Ledger alone | Ledger and a saved final hash |
+|---|---:|---:|
+| Change one number by 0.000001 | 50 of 50 | 50 of 50 |
+| Turn a warning into a pass | 50 of 50 | 50 of 50 |
+| Delete a record from the middle | 50 of 50 | 50 of 50 |
+| Swap two records | 50 of 50 | 50 of 50 |
+| Cut records off the end | **0 of 50** | 50 of 50 |
+| Change a number and recompute every hash | **0 of 50** | 50 of 50 |
 
----
+So keep the final hash somewhere else, for example in the pull request that uses the model. `start check` prints it.
 
-## Generalized Review Workflow
+Source for both: [`docs/results/detection.json`](docs/results/detection.json), from [`scripts/detection_study.py`](scripts/detection_study.py).
 
-```mermaid
-flowchart TD
-    subgraph Row1 ["Formulation & Planning"]
-        direction LR
-        In["INPUT"] --> Obj["PROBLEM / OBJECTIVE CONTRACT"]
-        Obj --> Plan["ALTERNATIVES / CAPABILITY PLAN"]
-    end
-    subgraph Row2 ["Reasoning Trace & Execution"]
-        direction LR
-        Trace["HUMAN / AGENT DECISION TRACE"] --> Exec["DETERMINISTIC EXECUTION"]
-        Exec --> Ev["EVIDENCE"]
-    end
-    subgraph Row3 ["Verification & Governance"]
-        direction LR
-        Ground["GROUNDING"] --> Gov["GOVERNANCE / POLICY"]
-        Gov --> Out["OUTCOME / ATTESTATION"]
-    end
-    Plan --> Trace
-    Ev --> Ground
-```
+## Quick start
 
----
-
-## Architectural Invariant & Orchestration
-
-Unlike conversational LLM tools where arithmetic and statistical outputs risk model hallucination, StART establishes an unyielding boundary: **AI agents reason and propose, while deterministic mathematical engines perform all computations**.
-
-```mermaid
-flowchart TD
-    Obj["1. Engineering Objective\n(Predictive ML, Deep Learning, Quantitative Finance)"] --> LG["2. LangGraph StateGraph\n(TypedReviewState / Compiled Runtime)"]
-    LG --> State["3. Checkpointed State\n(Thread Isolation / Resumable MemorySaver)"]
-    State --> Orch["4. Agent Orchestration\n(Specialist Reasoning & Decision Boundaries)"]
-    Orch --> Dispatch["5. Capability Dispatch\n(Deterministic Allowlist Routing)"]
-    Dispatch --> Engines["6. Scientific Engines\n(Statistical, Optimization, Recommender, Neural)"]
-    Engines --> EvRec["7. Immutable EvidenceRecords\n(Cryptographic SHA-256 Hashes & Vector Artifacts)"]
-    EvRec --> Gov["8. OPA Policy & Governance\n(Fail-Closed Rego Evaluation & Merkle Seal)"]
-    Gov --> Surfaces["9. Workstation Surfaces\n(Terminal CLI, React Workstation, WebLLM Reviewer)"]
-
-    subgraph Observability ["Cross-Cutting Observability & Control"]
-        OTel["OpenTelemetry Spans"]
-        Ledger["Resource Ledger"]
-        Capsule["Reproducibility Capsule"]
-    end
-    LG -.-> Observability
-    Engines -.-> Observability
-    Gov -.-> Observability
-```
-
-### Invariants & Semantic Distinctions
-
-- **Agents reason, deterministic engines calculate**: Language models are structurally barred from generating numbers or claiming mathematical authority.
-- **EvidenceRecords prove**: Every diagnostic metric, table, and figure is sealed into an immutable `EvidenceRecord` containing SHA-256 fingerprints, execution node lineage, and verification criteria.
-- **Grounding != Governance**: Grounding verifies whether claims match recorded evidence metrics; governance tracks the review outcome (`ACCEPT`, `ACCEPT_WITH_CONDITIONS`, `CHALLENGED_PENDING_REVIEW`).
-- **Governance != OPA Policy**: Governance represents human/committee adjudication; OPA evaluates deterministic fail-closed machine rules (`ALLOW` / `DENY`). A policy `ALLOW` is never conflated with model approval.
-- **Execution != Validation**: Executing a workflow calculation is distinct from evaluating whether the results pass the declared thresholds.
-- **RECORDED != PASS**: An evidence record being captured and recorded does not imply its assertions have passed.
-- **Policy ALLOW != Model Approval**: OPA allowing the execution pipeline does not constitute validation sign-off.
-
----
-
-## Key Product Capabilities
-
-* **Numerical Authority & Zero Hallucination**: Deterministic calculation engines establish quantitative truth. Language models are structurally barred from generating numbers or claiming mathematical authority.
-* **Cryptographic EvidenceRecords**: Every diagnostic metric, table, and figure is sealed into an immutable `EvidenceRecord` containing SHA-256 fingerprints, execution node lineage, and verification criteria.
-* **Separation of Grounding, Governance, and Policy**: Independent layers prevent circular reasoning between model commentary, review outcome, and machine-enforced policy rules.
-* **Human Challenge & Lineage**: Reviewers can challenge findings and record structured decisions. Challenges append immutable decision receipts, update governance state, and branch into traceable child reviews without mutating historical runs.
-* **Cryptographic Attestation**: The append-only evidence ledger resolves to a Merkle tree root hash signed upon run finalization, guaranteeing end-to-end auditability.
-* **Multi-Domain Scientific Coverage**:
-  - **Predictive ML**: Data integrity, feature drift (PSI), ROC/AUC discrimination, Brier score calibration, and perturbation robustness.
-  - **Deep Learning**: Temporal sequence classification `(800, 24, 3)`, architecture diagnostics, training dynamics, and temporal input-gradient saliency.
-  - **Quantitative Finance**: Traded risk, portfolio construction (HRP dendrogram, MVO), covariance matrix conditioning, VaR exception backtesting (`Loss = -Return`, VaR as positive loss, Kupiec POF, Christoffersen independence), and reverse stress testing.
-  - **Recommender Systems**: Ranking evaluation (NDCG@K), interaction sparsity, and coverage metrics.
-
-![StART Capability & Governance Architecture](docs/media/start_capability_system.svg)
-
----
-
-## Quick Start
-
-StART v6.0.2 is distributed from source.
-
-### 1. Installation
+You need Python 3.12 or newer. The first run installs into `.venv`; after that it works offline and needs no API key.
 
 ```bash
-# Clone the repository
 git clone https://github.com/supratik-sarkar/StART.git
 cd StART
-
-# Create and activate a clean virtual environment
-python3 -m venv .venv
-source .venv/bin/activate
-
-# Upgrade pip and install StART from source
-python -m pip install --upgrade pip
-pip install .
-
-# Verify CLI installation
-start --version
-start --help
-start review --help
+make demo
 ```
-
-> **Note**: Requires Python `>=3.12` (tested with Python 3.12.13 on macOS and Linux Ubuntu 22.04 / 24.04). Package-registry distribution is intentionally deferred.
-
-### 2. Deterministic CLI Reviews
-
-```bash
-# Run deterministic predictive ML review
-start review --domain predictive --mode deterministic
-
-# Run quantitative finance risk and portfolio review
-start review --domain market --mode deterministic
-
-# Check environment diagnostics and provider connectivity
-start doctor
-```
-
-## Web Workbench
-
-### Using the Web Workbench
-
-New to the browser interface? The [Web Workbench Quick Guide](docs/WORKBENCH_CHEATSHEET.md) gives you the 60-second workflow, a map of the main controls, and ready-to-try predictive-ML and quantitative-finance examples.
-
-[Open the StART Web Workbench →](https://start-mrt-gateway.sapman.workers.dev/)
-Public demo · No API key required · Rate limits may apply
-
-### Local Web Workbench
-
-StART includes a local browser-based engineering workbench (`webapp/`) with an offline demonstration twin requiring zero hosted model calls:
-
-```bash
-cd webapp
-npm install
-npm run dev
-```
-
-Open `http://localhost:5173` to access:
-
-* **Task Composer & Dataset Hub**: Select workflows, inspect exploratory data profiles, select execution modes (Hybrid Workbench, Agentic Session, Deterministic Run), and review planned execution milestones before execution.
-* **Live Execution & Analytical Output**: Stream runtime events, inspect deterministic milestones, and examine generated SVG charts and data tables.
-* **Outcome Capsule**: Review the 13-point structured completion summary: Started with, Objective, Alternatives, Human decisions, Agent contribution, Deterministic execution, Evidence status breakdown, Grounding, Governance disposition, Policy result, Achieved result, Remaining conditions, and Merkle Attestation.
-* **Evidence Ledger & Failure Inspection**: Inspect full EvidenceRecords with canonical IDs, exact numerical metrics, and failure criteria. Failed records remain visibly and textually `FAIL`.
-* **Human Review & Challenge**: Record structured review actions (`ACCEPT`, `CHALLENGE`, `OVERRIDE`, `ESCALATE`) with rationales and persisted receipts.
-* **Run History & Comparison**: Compare distinct reviews with backend-supplied metric deltas. Same-run comparison is strictly prevented.
-* **Scientific Certification**: Inspect the independent scientific assurance matrix across verified capability dimensions.
-
----
-
-## Platform Support
-
-| Operating System | Support Level | Verification Scope |
-| :--- | :---: | :--- |
-| **macOS (Apple Silicon & Intel)** | Directly Verified | Core engines, CLI, visible Terminal presentation mode, artifact board, and web workbench. |
-| **Linux (Ubuntu 22.04 / 24.04)** | CI-Verified | Source installation, CLI smoke, packaging contract, hermetic test suites, and frontend build. |
-| **Windows** | Uncertified | Not formally certified for this release. Source installation may operate under WSL2. |
-
----
-
-## Repository Structure
 
 ```text
-StART/
-├── .github/workflows/       # GitHub Actions CI (core-ci, packaging, frontend)
-├── configs/                 # Policy, runtime, and model configurations
-├── data/                    # Benchmark datasets and scientific certification bundle
-├── deploy/                  # Container, cloud, and edge deployment configurations
-├── docs/                    # Architecture contracts, specifications, and runbooks
-├── examples/                # Quickstart and integration examples
-├── notebooks/               # Interactive exploration and review workflows
-├── scripts/                 # Verification, bootstrap, and demonstration drivers
-├── src/start/               # Core scientific engines, agents, runtime, and web services
-├── tests/                   # Automated regression, invariant, and contract test suites
-└── webapp/                  # React 18 / TypeScript evidence-native workstation
+Model A   AUC 0.73   26 checks
+  leakage  nothing found
+Model B   AUC 0.99   26 checks
+  leakage  FLAGGED
+  why      exit_survey_sent alone nearly gives the answer
+...
+Every result is stored.   Ledger intact
+Now change one AUC from 0.73 to 0.95.
+  Edit found: EV-9ce118041b66
 ```
 
----
+On your own table, name the column your model predicts:
 
-## Portfolio Navigation
+```bash
+.venv/bin/start check customers.csv --target cancelled
+```
 
-Part of the Engineering & Systems Portfolio by [Supratik Sarkar](https://github.com/supratik-sarkar):
+It prints what was flagged, writes a report and a ledger, and prints the final hash to keep. The exit code is 1 on a failure or a leak, so it can stop a pipeline. Add `--score COLUMN` to check your model's scores too. From Python, use `review_dataframes`, as in [`examples/your_own_data.py`](examples/your_own_data.py).
 
-- [training-inference-systems](https://github.com/supratik-sarkar/training-inference-systems) — Distributed training, inference optimization, and systems performance.
-- [agentic-ai-systems](https://github.com/supratik-sarkar/agentic-ai-systems) — Multi-agent orchestration, tool routing, and autonomous evaluation systems.
-- [multimodal-context-systems](https://github.com/supratik-sarkar/multimodal-context-systems) — Long-context retrieval, multimodal embeddings, and grounding engines.
-- [applied-ml-systems](https://github.com/supratik-sarkar/applied-ml-systems) — Production ML pipelines, monitoring, and robust predictive modeling.
-- **StART** (Current) — Evidence-native model development and institutional review workbench.
+## How it works
 
-Connect on X: [@SupratikSarkar_](https://x.com/SupratikSarkar_)
+```mermaid
+flowchart TD
+    D[Data and model] --> P[Plan<br/>which checks to run]
+    P --> C[Checks<br/>calculate the numbers]
+    C --> L[(Ledger<br/>one hash chain)]
+    L --> A[Agents<br/>explain, with citations]
+    A --> G{Citation check}
+    G -->|every number is backed| R[Report and seal]
+    G -->|a citation is wrong| A
+```
 
----
+Every record holds the hash of the one before it, so a change in the middle breaks everything after it:
 
-## License
+```mermaid
+sequenceDiagram
+    participant C as Check
+    participant L as Ledger
+    participant V as Anyone, later
+    C->>L: result 1
+    L->>L: hash 1 = sha256(start + result 1)
+    C->>L: result 2
+    L->>L: hash 2 = sha256(hash 1 + result 2)
+    V->>L: replay
+    L-->>V: intact, or the first record that does not fit
+```
 
-[Apache-2.0](LICENSE). Copyright (c) 2026 StART contributors.
+The [design page](docs/design.md) covers the agents, the policy step, the seal and the browser workbench.
+
+## Commands
+
+| Command | What it does | What you get |
+|---|---|---|
+| `make demo` or `start demo` | Runs the story above | Two reports and a ledger |
+| `start check FILE --target COLUMN` | Checks your table for leakage and other data problems | Flags, a report, a ledger and its final hash |
+| `start review` | Guides you through building and reviewing a model | Dashboard, transcript and sealed evidence |
+| `start list-tests` | Lists every check | JSON |
+| `start attest replay LEDGER` | Recomputes the hash chain | Intact, or where it breaks |
+| `start doctor` | Shows what is installed | A table |
+| `make study` | Repeats the measurements above | `docs/results/detection.json` and the chart |
+| `make web` | Starts the browser workbench | <http://127.0.0.1:4173>, with a [short guide](docs/WORKBENCH_CHEATSHEET.md) |
+| `make test` | Runs the offline test suite | About 2,000 tests |
+
+There are also checks for deep-learning models, rankings, factor models and portfolios.
+
+## Limits
+
+- It finds the leaks shown above. It cannot tell that a column is filled in too late unless the column also looks suspicious in the data.
+- `start review` does not run the leakage checks. Run `start check` on the data first.
+- The ledger shows changes. It does not stop them, and it does not prove who wrote a record.
+- Passing every check does not mean that a model is good. A person still decides.
+- The data in the demo and in the results is made up.
+- Type checks cover the evidence and check core. Other parts still have type errors, and [some old test files](tests/quarantine.txt) are switched off.
+
+## Roadmap
+
+- A limit for leakage that adapts to how well the other columns do, measured with the same study.
+- Write the final hash to a place outside the ledger folder automatically.
+- Bring the switched-off test files back one by one.
+
+## Contributing and citing
+
+Small fixes and new checks are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). To cite the software, use [CITATION.cff](CITATION.cff).
+
+Licensed under [Apache-2.0](LICENSE).

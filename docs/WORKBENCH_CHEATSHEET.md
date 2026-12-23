@@ -60,7 +60,7 @@ The large text box answers:
 Be specific enough that the execution plan has a clear purpose.
 
 **Good:**
-Evaluate the predictive model on institutional credit data and show the evidence required before review.
+Evaluate the predictive model on credit data and show the evidence required before review.
 
 **Less useful:**
 Run ML.
@@ -159,7 +159,7 @@ Do not assume that a control or algorithm exists simply because it would be usef
 
 ### Objective
 Enter:
-`Evaluate predictive_ml on institutional credit data and show the deterministic evidence required before accepting the model review.`
+`Evaluate predictive_ml on credit data and show the deterministic evidence required before accepting the model review.`
 
 ### Select
 - **Workflow**: Predictive ML

@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it as below.
+title: StART
+abstract: Checks a machine-learning model and keeps a tamper-evident record of every result.
+type: software
+version: 6.0.2
+authors:
+  - family-names: Sarkar
+    given-names: Supratik
+repository-code: https://github.com/supratik-sarkar/StART
+license: Apache-2.0
