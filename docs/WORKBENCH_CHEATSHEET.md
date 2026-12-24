@@ -17,7 +17,7 @@ Most first-time users only need this:
    Enter what you want to evaluate in the objective box.
 
 2. **Choose a workflow**
-   Select the model/risk domain you want StART to execute.
+   Select the kind of evaluation you want StART to run.
 
 3. **Choose an execution dataset**
    Pick one of the compatible public datasets.
