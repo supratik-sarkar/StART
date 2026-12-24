@@ -2,18 +2,9 @@ name: release-certification
 
 on:
   workflow_dispatch:
-    inputs:
-      version:
-        description: 'Release certification version'
-        required: true
-        default: '6.0.1'
   push:
     tags:
       - 'v*'
-    branches:
-      - 'staging/release-sanitation'
-    paths:
-      - '.github/workflows/release-certification.trigger'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -51,10 +42,10 @@ jobs:
           pip install build twine
       - name: Build sdist and wheel
         run: python -m build
-      - name: Assert package metadata version is ${{ github.event.inputs.version || '6.0.1' }}
+      - name: The wheel carries the version in pyproject.toml
         run: |
           python -c "
-          import email, pathlib, zipfile
+          import email, pathlib, tomllib, zipfile
           wheels = list(pathlib.Path('dist').glob('*.whl'))
           assert len(wheels) == 1, f'Expected 1 wheel, found {len(wheels)}'
           with zipfile.ZipFile(wheels[0]) as z:
@@ -62,7 +53,7 @@ jobs:
               assert len(metadata_files) == 1, 'METADATA file missing in wheel'
               meta = email.message_from_bytes(z.read(metadata_files[0]))
               version = meta.get('Version')
-              expected = '${{ github.event.inputs.version || '6.0.1' }}'
+              expected = tomllib.loads(pathlib.Path('pyproject.toml').read_text())['project']['version']
               print(f'Wheel version: {version}, Expected: {expected}')
               assert version == expected, f'Metadata version mismatch: {version} != {expected}'
           "

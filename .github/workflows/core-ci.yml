@@ -28,7 +28,7 @@ env:
 
 jobs:
   no-secrets:
-    name: no credentials or organisation identifiers
+    name: no committed credentials
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

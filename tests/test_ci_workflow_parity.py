@@ -30,7 +30,7 @@ WORKFLOWS = ROOT / ".github" / "workflows"
 #: every pull request wait forever on a check that no longer reports. Change this
 #: set only together with the repository ruleset.
 REQUIRED_CORE_CI_JOBS = {
-    "no-secrets": "no credentials or organisation identifiers",
+    "no-secrets": "no committed credentials",
     "stdlib-core": "risk + attestation core with nothing installed",
     "packaging": "packaging contract",
     "core-tests": "fast hermetic core tests (ubuntu-latest, py3.12.13)",
