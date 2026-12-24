@@ -17,11 +17,15 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from start.runtime_profile import RuntimeProfile, active_profile
+
 logger = logging.getLogger(__name__)
 
 UCI_GERMAN_CREDIT_URL = "https://archive.ics.uci.edu/ml/machine-learning-databases/statlog/german/german.data"
 CACHE_DIR = Path.home() / ".cache" / "start" / "datasets"
 CACHE_FILE = CACHE_DIR / "german_credit.csv"
+# First row of german.data. Older versions could write generated rows to the cache file.
+FIRST_CREDIT_AMOUNT = 1169
 
 # German credit column names from documentation
 GERMAN_CREDIT_COLUMNS = [
@@ -53,16 +57,25 @@ def fetch_or_load_german_credit(*, force_download: bool = False) -> pd.DataFrame
     """Fetch or load cached UCI Statlog German Credit dataset.
 
     Returns DataFrame with 1,000 rows and 21 columns (target `is_bad_credit`: 0=good, 1=bad).
+
+    With ``START_PROFILE=airgapped`` nothing is downloaded. Without a cached copy the result
+    is a generated stand-in with the same columns. ``df.attrs["origin"]`` is ``"uci"`` or
+    ``"synthetic"``, so a caller can tell them apart.
     """
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
     if CACHE_FILE.exists() and not force_download:
         try:
             df = pd.read_csv(CACHE_FILE)
-            if len(df) == 1000 and "is_bad_credit" in df.columns:
+            if len(df) == 1000 and "is_bad_credit" in df.columns and df["credit_amount"].iloc[0] == FIRST_CREDIT_AMOUNT:
+                df.attrs["origin"] = "uci"
                 return df
         except Exception:
             pass
+
+    if active_profile() is RuntimeProfile.AIRGAPPED:
+        logger.info("Airgapped profile: using a synthetic German Credit cohort, nothing downloaded.")
+        return _generate_synthetic_german_credit_fallback()
 
     # Try downloading from public UCI archive
     try:
@@ -96,6 +109,7 @@ def fetch_or_load_german_credit(*, force_download: bool = False) -> pd.DataFrame
 
             # Cache to disk
             df.to_csv(CACHE_FILE, index=False)
+            df.attrs["origin"] = "uci"
             return df
     except Exception as exc:
         logger.warning(
@@ -142,8 +156,6 @@ def _generate_synthetic_german_credit_fallback(seed: int = 42) -> pd.DataFrame:
         "is_bad_credit": y,
     }
     df = pd.DataFrame(data)
-    try:
-        df.to_csv(CACHE_FILE, index=False)
-    except Exception:
-        pass
+    # Never cached: the cache file holds the UCI data and nothing else.
+    df.attrs["origin"] = "synthetic"
     return df

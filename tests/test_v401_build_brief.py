@@ -292,6 +292,32 @@ def test_uci_credit_loader():
     assert df["is_bad_credit"].nunique() == 2
 
 
+def test_uci_credit_stand_in_is_labelled_and_never_cached(tmp_path: Path, monkeypatch):
+    from start.data import uci_credit
+    from start.data.providers.uci import UCIProviderAdapter
+    from start.data.selection import select_german_credit
+    from start.modeling.dataset_source import describe_uci_german_credit
+
+    cache = tmp_path / "german_credit.csv"
+    monkeypatch.setenv("START_PROFILE", "airgapped")
+    monkeypatch.setattr(uci_credit, "CACHE_DIR", tmp_path)
+    monkeypatch.setattr(uci_credit, "CACHE_FILE", cache)
+
+    df = uci_credit.fetch_or_load_german_credit()
+    assert df.attrs["origin"] == "synthetic"
+    assert not cache.exists()
+    assert "synthetic" in describe_uci_german_credit(df).name
+    assert "synthetic" in select_german_credit().display_name
+    contract = UCIProviderAdapter().get_contract("statlog_german_credit")
+    assert "synthetic" in contract.partition_manifest["dataset_name"]
+
+    df.to_csv(cache, index=False)  # what older versions left behind
+    assert uci_credit.fetch_or_load_german_credit().attrs["origin"] == "synthetic"
+    df.loc[0, "credit_amount"] = uci_credit.FIRST_CREDIT_AMOUNT
+    df.to_csv(cache, index=False)
+    assert uci_credit.fetch_or_load_german_credit().attrs["origin"] == "uci"
+
+
 def test_fannie_mae_byo_loader(tmp_path: Path):
     """Test B3: Fannie Mae pipe-delimited file parser."""
     fn_file = tmp_path / "fannie_mae_sample.txt"

@@ -238,9 +238,10 @@ def select_german_credit() -> DatasetSelection:
     from start.data.uci_credit import fetch_or_load_german_credit
 
     frame = fetch_or_load_german_credit()
+    synthetic = frame.attrs.get("origin") == "synthetic"
     return DatasetSelection(
-        kind=DatasetKind.PUBLIC_BENCHMARK,
-        display_name="UCI Statlog German Credit",
+        kind=DatasetKind.SYNTHETIC if synthetic else DatasetKind.PUBLIC_BENCHMARK,
+        display_name="UCI Statlog German Credit" + (" (synthetic stand-in)" if synthetic else ""),
         frame=frame,
         source_reference="https://archive.ics.uci.edu/dataset/144/statlog+german+credit+data",
         licence_note="UCI Machine Learning Repository — CC BY 4.0",

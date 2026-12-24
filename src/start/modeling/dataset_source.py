@@ -163,9 +163,10 @@ def describe_synthetic_dataset(df: pd.DataFrame, target_column: str = "is_fraud"
 
 
 def describe_uci_german_credit(df: pd.DataFrame, target_column: str = "is_bad_credit") -> DatasetSource:
+    synthetic = df.attrs.get("origin") == "synthetic"
     return DatasetSource(
-        kind="uci_public_benchmark",
-        name="UCI Statlog German Credit Data",
+        kind="synthetic" if synthetic else "uci_public_benchmark",
+        name="UCI Statlog German Credit Data" + (" (synthetic stand-in)" if synthetic else ""),
         n_rows=len(df),
         n_columns=df.shape[1],
         target_column=target_column,
@@ -180,7 +181,11 @@ def describe_uci_german_credit(df: pd.DataFrame, target_column: str = "is_bad_cr
         ),
         loading_route="start.data.uci_credit.fetch_or_load_german_credit",
         data_hash=frame_hash(df),
-        notes=["Public benchmark cached under ~/.cache/start/datasets/german_credit.csv"],
+        notes=[
+            "Generated locally with the same columns, because the UCI data was not available."
+            if synthetic
+            else "Public benchmark cached under ~/.cache/start/datasets/german_credit.csv"
+        ],
     )
 
 

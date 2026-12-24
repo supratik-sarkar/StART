@@ -77,6 +77,8 @@ class UCIProviderAdapter(DatasetProviderAdapter):
             uci_id = "144"
             doi = "10.24432/C5C88T"
             dataset_name = "Statlog (German Credit Data)"
+            if sample_df.attrs.get("origin") == "synthetic":
+                dataset_name += ", synthetic stand-in"
         elif dataset_id == "credit_approval":
             cols = [f"A{i}" for i in range(1, 16)] + [target]
             schema = {c: ("numeric" if c in ("A2", "A3", "A8", "A11", "A14", "A15") else "categorical") for c in cols}

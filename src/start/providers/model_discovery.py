@@ -172,7 +172,11 @@ class RealProviderModelDiscovery(ModelDiscoveryClient):
     """Production client that queries real APIs and filters by capability."""
 
     def list_models(self, provider: str) -> list[str]:
+        from start.runtime_profile import egress_policy
+
         prov = provider.lower()
+        if not egress_policy().permits(prov):
+            return []
         if prov == "openai":
             return self._list_openai()
         elif prov == "anthropic":

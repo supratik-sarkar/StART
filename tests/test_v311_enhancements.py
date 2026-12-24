@@ -41,15 +41,22 @@ class TestModelDiscovery:
 
         assert issubclass(RealProviderModelDiscovery, ModelDiscoveryClient)
 
-    def test_real_discovery_graceful_failure(self):
-        """RealProviderModelDiscovery.list_models should return [] when
-        API key is missing (not raise)."""
+    @pytest.mark.parametrize("provider", ["openai", "anthropic"])
+    def test_real_discovery_without_a_key_returns_nothing(self, provider, monkeypatch):
         from start.providers.model_discovery import RealProviderModelDiscovery
 
-        discovery = RealProviderModelDiscovery()
-        # Without valid API keys, should return empty list
-        result = discovery.list_models("openai")
-        assert isinstance(result, list)
+        monkeypatch.setenv("START_PROFILE", "public_demo")
+        monkeypatch.delenv(f"{provider.upper()}_API_KEY", raising=False)
+        assert RealProviderModelDiscovery().list_models(provider) == []
+
+    @pytest.mark.parametrize("provider", ["openai", "anthropic"])
+    def test_real_discovery_makes_no_request_when_airgapped(self, provider, monkeypatch):
+        """A key alone must not open a connection. tests/conftest.py fails the test if it does."""
+        from start.providers.model_discovery import RealProviderModelDiscovery
+
+        monkeypatch.setenv("START_PROFILE", "airgapped")
+        monkeypatch.setenv(f"{provider.upper()}_API_KEY", "not-a-real-key")
+        assert RealProviderModelDiscovery().list_models(provider) == []
 
 
 # ─── ReviewConfig.cost_specification ─────────────────────────────────
