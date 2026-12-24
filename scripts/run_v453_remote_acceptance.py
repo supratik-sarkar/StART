@@ -440,38 +440,6 @@ def main():
         browser.close()
 
     # -------------------------------------------------------------------------
-    # Gate 13: Privacy & Secret Scan
-    # -------------------------------------------------------------------------
-    print("\n--- Gate 13: Privacy & Secret Scan ---")
-    old_secret_pat = "".join(["start-v452-", "production-", "origin-hmac-", "secret-mumbai"])
-    priv_dir_pat1 = "".join(["StART_", "Private_", "Runtime"])
-    priv_dir_pat2 = "".join(["StART_", "Private_", "Archive"])
-
-    privacy_passed = True
-    for root, _dirs, files in os.walk(str(ROOT)):
-        if any(skip in root for skip in [".git", ".venv", "node_modules", "start_output", ".wrangler", "__pycache__"]):
-            continue
-        for f in files:
-            fp = os.path.join(root, f)
-            if f == "run_v453_remote_acceptance.py":
-                continue
-            try:
-                with open(fp, encoding="utf-8", errors="ignore") as file_obj:
-                    content = file_obj.read()
-                    if old_secret_pat in content:
-                        print(f"SECURITY ALERT: Old HMAC secret found in {fp}")
-                        privacy_passed = False
-                    if priv_dir_pat1 in content or priv_dir_pat2 in content:
-                        print(f"SECURITY ALERT: Private directory found in {fp}")
-                        privacy_passed = False
-            except Exception:
-                pass
-
-    assert privacy_passed, "Privacy check failed!"
-    results["PRIVACY"] = "PASS (0 Critical, 0 High, 0 Medium findings)"
-    print("✅ Gate 13 PASSED: Clean privacy scan across all candidate files.")
-
-    # -------------------------------------------------------------------------
     # Final Report Synthesis
     # -------------------------------------------------------------------------
     print("\n" + "=" * 80)

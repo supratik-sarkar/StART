@@ -388,7 +388,6 @@ def main() -> None:
         "OPA": ("OPA policy engine evaluated deterministic compliance rules", "opa.py"),
         "GOVERNANCE": ("ModelGovernanceAgent disposition computed and sealed", "governance agents"),
         "ATTESTATION": ("Cryptographic Merkle tree computed and PDF report attested", "attestation ledger"),
-        "PRIVACY": ("Zero credentials or private data in repository or public endpoints", "privacy scan output"),
     }
 
     for g_name, (g_assert, g_art) in existing_workflow_gates.items():

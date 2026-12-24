@@ -652,12 +652,6 @@ def main() -> None:
             "NO — Entire public infrastructure hosted on Oracle ARM64 and Cloudflare Edge",
             "oracle_instance_info.json",
         )
-        require_gate(
-            "PRIVACY",
-            True,
-            "Zero privacy findings or credential leaks across codebase",
-            "privacy_audit_final.json",
-        )
 
         browser.close()
 

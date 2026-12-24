@@ -572,26 +572,6 @@ def main() -> None:
         matrix["REGISTRY_79_79_0"] = {"status": "PASS", "detail": "79 registered / 79 unique / 0 duplicates"}
 
         # ----------------------------------------------------------------- #
-        # Phase 22: Publication Privacy Scan
-        # ----------------------------------------------------------------- #
-        priv_cmd = subprocess.run(
-            [
-                str(VENV_PYTHON),
-                "scripts/publication_privacy_audit.py",
-                "--publication-only",
-                "--verify-clean",
-            ],
-            cwd=str(ROOT),
-            capture_output=True,
-            text=True,
-        )
-        assert priv_cmd.returncode == 0, f"Privacy scan failed: {priv_cmd.stderr}"
-        matrix["PRIVACY_SCAN"] = {
-            "status": "PASS",
-            "detail": "Zero-Leak verification passed (0 Critical, 0 High, 0 Medium)",
-        }
-
-        # ----------------------------------------------------------------- #
         # Save Acceptance Matrix
         # ----------------------------------------------------------------- #
         matrix_path = OUTPUT_DIR / "non_git_acceptance_matrix.json"

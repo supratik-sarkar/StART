@@ -787,13 +787,11 @@ def test_execution_plan_reconciliation():
 def test_historical_git_tree_safety_and_cleanliness():
     """Verify historical reference Git tree is strictly clean and unmodified."""
     ref_env = os.environ.get("START_REFERENCE_TREE")
-    hist_path = (
-        Path(ref_env) if ref_env else (Path(__file__).resolve().parent.parent.parent / "My_Git" / "StART")
-    )
-    if not hist_path.exists():
+    if not ref_env or not Path(ref_env).exists():
         import pytest
 
-        pytest.skip("Reference Git tree not present at standard path.")
+        pytest.skip("Set START_REFERENCE_TREE to a reference Git tree to run this test.")
+    hist_path = Path(ref_env)
 
     # Run git status in historical repo
     res = subprocess.run(

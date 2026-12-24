@@ -51,8 +51,8 @@ def run_audit() -> dict[str, Any]:
     # 1. Historical Git Status
     root_dir = Path(__file__).resolve().parent.parent
     ref_env = os.environ.get("START_REFERENCE_TREE")
-    hist_git_dir = Path(ref_env) if ref_env else (root_dir.parent / "My_Git" / "StART")
-    if hist_git_dir.exists():
+    hist_git_dir = Path(ref_env) if ref_env else None
+    if hist_git_dir is not None and hist_git_dir.exists():
         res_git = subprocess.run(
             ["git", "-C", str(hist_git_dir), "status", "--short"],
             capture_output=True,

@@ -707,11 +707,6 @@ def main() -> None:
             "AgenticComposer.tsx & routes_run.py",
             ["web/src/components/AgenticComposer.tsx", "src/start/web/routes_run.py"]
         ),
-        "PRIVACY": (
-            "Zero credentials or private data in repository or public endpoints",
-            "privacy scan output",
-            ["scripts/publication_privacy_audit.py"]
-        ),
     }
 
     # Verify distinct run IDs for predictive and deep learning

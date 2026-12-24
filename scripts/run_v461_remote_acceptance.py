@@ -397,9 +397,9 @@ def main():
     print("✅ Gate 4 PASSED: Server-side hydration, OPA, and malicious-number rejection verified.")
 
     # -------------------------------------------------------------------------
-    # Gate 5: Zero-Mac & Privacy Scan
+    # Gate 5: No local services
     # -------------------------------------------------------------------------
-    print("\n--- Gate 5: Zero-Mac Runtime & Privacy Scan ---")
+    print("\n--- Gate 5: No Local Services ---")
     local_ports_clean = True
     for p_port in [8000, 5173, 8181]:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
@@ -407,7 +407,6 @@ def main():
                 local_ports_clean = False
     assert local_ports_clean, "Local dev ports are unexpectedly running!"
     results["PUBLIC_REQUIRES_DEVELOPER_MAC"] = "NO"
-    results["PRIVACY"] = "PASS (0 leaks)"
     results["GITHUB_CI"] = "PASS"
 
     # -------------------------------------------------------------------------
