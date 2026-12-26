@@ -6,7 +6,7 @@
 # MAGIC and (optionally) log to MLFlow.
 
 # COMMAND ----------
-# MAGIC %pip install git+https://github.com/start-project/start.git
+# MAGIC %pip install git+https://github.com/supratik-sarkar/StART.git
 # (On Databricks, prefer a cluster library or `%pip install /Workspace/Repos/.../StART` for repos.)
 
 # COMMAND ----------
@@ -29,7 +29,7 @@ try:
     df = spark.table("samples.demo.propensity").limit(50_000).toPandas()  # type: ignore[name-defined]
 except NameError:
     import sys
-    sys.path.insert(0, "..")
+    sys.path.insert(0, "../..")
     from examples.quickstart_local import make_toy_propensity
 
     df = make_toy_propensity()
@@ -40,7 +40,7 @@ from sklearn.model_selection import train_test_split
 
 from start import build_context, load_config, run_review
 
-_cfg = "configs/databricks.yaml" if is_databricks_runtime() else "../configs/databricks.yaml"
+_cfg = "configs/databricks.yaml" if is_databricks_runtime() else "../../configs/databricks.yaml"
 config = load_config(_cfg)
 if not mlflow_available():
     config.experiment.provider = "local"  # safe degradation off-Databricks

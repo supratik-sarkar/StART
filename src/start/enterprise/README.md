@@ -62,7 +62,6 @@ following remain unchanged:
 - `src/start/agents/`
 - `src/start/providers/`
 - `src/start/modeling/`
-- `notebooks/`
 - `examples/`
 
 The `EvidenceCriticAgent` still gates every section: no claim enters a report

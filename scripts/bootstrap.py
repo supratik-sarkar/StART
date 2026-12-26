@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """StART canonical installer.
 
-    git clone https://github.com/start-project/start.git
+    git clone https://github.com/supratik-sarkar/StART.git
     cd StART
     python scripts/bootstrap.py
 
