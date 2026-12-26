@@ -183,6 +183,15 @@ def plot(result: dict, folder: Path) -> None:
         plt.close(fig)
 
 
+def interval(hits: int, runs: int) -> str:
+    """95 percent Wilson interval for a rate."""
+    z, p = 1.96, hits / runs
+    middle = p + z * z / (2 * runs)
+    half = z * (p * (1 - p) / runs + z * z / (4 * runs * runs)) ** 0.5
+    low, high = ((middle + s * half) / (1 + z * z / runs) for s in (-1, 1))
+    return f"{max(low, 0):.0%} to {min(high, 1):.0%}"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -210,7 +219,10 @@ def main() -> None:
         args.out.write_text(json.dumps(result, indent=2) + "\n")
     for r in result["leaks"]:
         label = "no leak" if r["copy"] is None else f"{r['copy']:.0%} copy"
-        print(f"{label:>9}  flagged {r['flagged']:>3}/{r['runs']}  {r['by_check']}")
+        print(
+            f"{label:>9}  flagged {r['flagged']:>3}/{r['runs']}  "
+            f"(95% interval {interval(r['flagged'], r['runs'])})  {r['by_check']}"
+        )
     for r in result["ledger_edits"]:
         print(
             f"{r['edit']:<42} caught {r['caught']}/{r['trials']}, "
