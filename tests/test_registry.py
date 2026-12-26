@@ -19,3 +19,20 @@ def test_families_present():
 def test_unknown_test_raises():
     with pytest.raises(KeyError):
         get_test("does.not.exist")
+
+
+def test_the_list_does_not_depend_on_the_name_of_the_caller():
+    code = "from start.registry import list_tests\nnames = [t.test_id for t in list_tests()]"
+    found = []
+    for filename in ("plain.py", "recommender_phase3.py"):
+        scope: dict = {}
+        exec(compile(code, filename, "exec"), scope)
+        found.append(scope["names"])
+    assert found[0] == found[1]
+
+
+def test_recommender_checks_are_listed_only_on_request():
+    usual, everything = list_tests(), list_tests(include_recommender=True)
+    extra = {t.test_id for t in everything} - {t.test_id for t in usual}
+    assert extra == {t.test_id for t in list_tests("recommender")}
+    assert len(extra) == 7

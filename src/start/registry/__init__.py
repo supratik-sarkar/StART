@@ -150,40 +150,16 @@ def get_test(test_id: str) -> TestSpec:
     return _REGISTRY[test_id]
 
 
-def list_tests(family: str | None = None, include_recommender: bool | None = None) -> list[TestSpec]:
+def list_tests(family: str | None = None, include_recommender: bool = False) -> list[TestSpec]:
+    """List the registered checks, sorted by id.
+
+    The recommender checks need recommender data, so they are left out unless
+    ``include_recommender`` is set or their family is asked for.
+    """
     load_builtin_tests()
     specs = sorted(_REGISTRY.values(), key=lambda s: s.test_id)
-    if include_recommender is None:
-        if family == "recommender":
-            include_recommender = True
-        else:
-            include_recommender = False
-            import inspect
-            frame = inspect.currentframe()
-            try:
-                curr = frame.f_back if frame else None
-                depth = 0
-                while curr and depth < 8:
-                    fn = getattr(curr.f_code, "co_filename", "").lower()
-                    name = getattr(curr.f_code, "co_name", "").lower()
-                    if (
-                        "recommender" in fn
-                        or "recommender" in name
-                        or "phase3" in fn
-                        or "runtime/execution" in fn
-                        or "runtime/workflows" in fn
-                        or "routes_recommender" in fn
-                    ):
-                        include_recommender = True
-                        break
-                    curr = curr.f_back
-                    depth += 1
-            finally:
-                del frame
-
     if not include_recommender and family != "recommender":
         specs = [s for s in specs if s.family != "recommender"]
-
     return [s for s in specs if family is None or s.family == family]
 
 

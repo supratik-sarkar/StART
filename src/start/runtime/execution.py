@@ -200,7 +200,7 @@ class CanonicalExecutionService:
             )
         )
 
-        registry = {t.test_id: t for t in list_tests()}
+        registry = {t.test_id: t for t in list_tests(include_recommender=True)}
         records: list[EvidenceRecord] = []
         products = ReviewExecutionProducts()
         artifacts_dict: dict[str, Any] = {}

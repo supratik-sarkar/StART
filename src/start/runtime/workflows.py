@@ -90,7 +90,7 @@ class ResolvedWorkflowExecution:
 
 
 def _build_canonical_workflow_specs() -> dict[str, WorkflowExecutionSpec]:
-    all_tests = list_tests()
+    all_tests = list_tests(include_recommender=True)
     all_test_ids = {t.test_id for t in all_tests}
 
     pred_eda = tuple(sorted(t.test_id for t in all_tests if t.family == "eda"))
@@ -731,7 +731,7 @@ def _evaluate_test_applicability(
     """Evaluate whether a candidate test is applicable to the given context instance."""
     from start.registry import list_tests
 
-    registry = {t.test_id: t for t in list_tests()}
+    registry = {t.test_id: t for t in list_tests(include_recommender=True)}
     spec = registry.get(test_id)
     if spec is None:
         return False
