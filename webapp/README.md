@@ -1,31 +1,24 @@
-# StART Greenfield Webapp
+# Browser workbench
 
-A portable, browser-native agentic engineering workbench for StART.
+A React page for planning a check, running it and reading the stored results.
 
-This package is intentionally **not wired to the existing public backend by default**. It starts with a clearly labeled deterministic preview adapter so the visual product can be reviewed independently. Production integration binds `PublicStARTBackend` to canonical StART routes.
-
-## Run locally
+From the main folder, `make web` starts it on <http://127.0.0.1:4173> with made-up demo data. No server and no key are needed. By hand:
 
 ```bash
-npm install
+npm ci
 npm run dev
+npm test
+npm run typecheck
 ```
 
-## Build
+The hosted copy talks to the Python service in `src/start/web`. A local page can plan a run against that service but not start one, because starting needs a Cloudflare Turnstile key. To run checks on your own machine, use the command line.
 
-```bash
-npm run build
-```
+| Folder | What is in it |
+|---|---|
+| `src/features` | The screens |
+| `src/contracts` | The types every screen uses |
+| `src/adapters` | Demo data, and the connection to the Python service |
+| `public/certification` | Stored benchmark results that one screen shows |
+| `deploy` | How the [hosted copy](https://start-mrt-gateway.sapman.workers.dev) is run |
 
-## Adapter mode
-
-Default: preview adapter.
-
-For public backend integration:
-
-```bash
-VITE_START_ADAPTER=public
-VITE_START_API_BASE=https://your-start-gateway.example
-```
-
-Read `docs/BACKEND_INTEGRATION_GUIDE.md` and `docs/BACKEND_WIRING_GUIDE.md` before integration.
+[How it is built](docs/architecture.md)

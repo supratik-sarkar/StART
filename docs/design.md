@@ -32,6 +32,21 @@ record_hash = sha256(record)
 entry_hash  = sha256(previous entry_hash + record_hash)
 ```
 
+```mermaid
+sequenceDiagram
+    participant C as Check
+    participant L as Ledger
+    participant V as Anyone, later
+    C->>L: result 1
+    L->>L: hash 1 = sha256(start + result 1)
+    C->>L: result 2
+    L->>L: hash 2 = sha256(hash 1 + result 2)
+    V->>L: replay
+    L-->>V: intact, or the first record that does not fit
+```
+
+`start attest replay LEDGER` recomputes the chain.
+
 A change, a deletion or a swap in the middle breaks the chain from that line on. Two attacks are not visible from the file alone: cutting lines off the end, and rewriting every hash. Both change the last hash, so keep that hash somewhere else. The numbers are in the [README](../README.md#results).
 
 ## The seal
@@ -48,18 +63,23 @@ The citation check does not understand the sentence. It can confirm that a cited
 
 Before anything runs, the plan is compared with a policy file that lists the allowed tasks and data folders. The result, allow or deny, is stored with every record. "Allow" means that the run may start. It says nothing about the model.
 
-## The browser workbench
+## The policy file
 
-`webapp/` is a React application. `make web` starts it with built-in demo data. The hosted version talks to the same Python code through a web service in `src/start/web`.
+`configs/policy/default_policy.yaml` holds the allowed tasks and folders. Private language-model gateways and extra checks can be added from a separate package, without a change here.
 
-## Layout
+## Where the code is
 
-| Folder | What is in it |
+| Folder in `src/start` | What is in it |
 |---|---|
-| `src/start` | The package |
-| `tests` | Tests. Those in `tests/quarantine.txt` are switched off |
-| `examples`, `notebooks` | Longer walkthroughs |
-| `configs` | Settings and policies |
-| `data` | A public sample table and the stored benchmark results |
-| `scripts` | The study in the README, release checks and deployment |
-| `webapp`, `deploy` | The browser workbench and how it is hosted |
+| `tests` | The 79 checks, one folder per family, and 7 more for recommenders (`start list-tests --family recommender`). These are not the unit tests |
+| `registry`, `risk`, `core` | How a check is registered, which checks fit which kind of model, and the shared types and settings |
+| `evidence`, `attestation` | The ledger, the seal, and the check of citations |
+| `agents`, `consensus`, `orchestration`, `engine` | The agents, how their disagreements are found, and the loop that runs plan, checks, review and report. The loop saves its progress in `~/.state_cache_v240` in your home folder |
+| `providers` | Language models. With `START_PROFILE=airgapped` none is ever called |
+| `modeling`, `recommender`, `portfolio` | Models to check and calculations that the checks use |
+| `data`, `connectors` | Reading files and other sources, and made-up data |
+| `runtime`, `analysis` | Running a workflow for the browser workbench, and the tables and charts it shows |
+| `governance`, `policies` | Findings, sign-off and the policy step |
+| `reporting`, `telemetry`, `ai_engineering` | Reports, traces, and adapters for optional outside tools |
+| `review`, `cli`, `web` | The guided review, the command line and the web service. The guided review also uses the single files beside these folders |
+| `certification`, `validation`, `closure` | The benchmark behind the stored records in `data/scientific_certification`, and the release checks that CI runs |
