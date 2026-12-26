@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deploy StART v4.6.3 to Oracle Cloud ARM64 Instance with Let's Encrypt TLS."""
+"""Copy this repository to the origin server, install it there and start the web service."""
 
 import argparse
 import os
@@ -8,7 +8,7 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_SSH_KEY = os.path.expanduser("~/.ssh/id_ed25519_start_oci")
 
 
@@ -115,17 +115,12 @@ def main():
 
     # 5. Provision pinned WebLLM model static mirror
     print("\n--- 5. Provisioning Pinned WebLLM Model Static Mirror ---")
-    prov_cmd = "cd /opt/start && .venv-start/bin/python deploy/oracle/provision_webllm_model.py"
+    prov_cmd = "cd /opt/start && .venv-start/bin/python webapp/deploy/origin/provision_webllm_model.py"
     res_prov = run_remote_ssh(public_ip, prov_cmd, ssh_key)
     print(res_prov.stdout)
 
-    # 6. Run ARM64 dependency verification
-    print("\n--- 6. Running ARM64 Dependency Audit on VM ---")
-    res_audit = run_remote_ssh(public_ip, "cd /opt/start && .venv-start/bin/python scripts/verify_arm64_dependencies.py", ssh_key)
-    print(res_audit.stdout)
-
-    # 7. Obtain Let's Encrypt SSL certificate for domain
-    print(f"\n--- 7. Obtaining Let's Encrypt SSL Certificate for {domain} ---")
+    # 6. Obtain Let's Encrypt SSL certificate for domain
+    print(f"\n--- 6. Obtaining Let's Encrypt SSL Certificate for {domain} ---")
     cert_cmd = (
         "sudo systemctl stop nginx || true; "
         f"sudo certbot certonly --standalone --non-interactive --agree-tos --register-unsafely-without-email -d {domain} && "
@@ -134,10 +129,10 @@ def main():
     run_remote_ssh(public_ip, cert_cmd, ssh_key)
     print("Let's Encrypt certificate obtained successfully!")
 
-    # 8. Configure Nginx HTTPS reverse proxy with static WebLLM model mirror
-    print("\n--- 8. Configuring Nginx HTTPS Reverse Proxy & Static Model Mirror ---")
+    # 7. Configure Nginx HTTPS reverse proxy with static WebLLM model mirror
+    print("\n--- 7. Configuring Nginx HTTPS Reverse Proxy & Static Model Mirror ---")
     write_nginx = (
-        "sudo cp /opt/start/deploy/oracle/nginx_start.conf /etc/nginx/sites-available/start && "
+        "sudo cp /opt/start/webapp/deploy/origin/nginx_start.conf /etc/nginx/sites-available/start && "
         "sudo rm -f /etc/nginx/sites-enabled/default && "
         "sudo ln -sf /etc/nginx/sites-available/start /etc/nginx/sites-enabled/start && "
         "sudo nginx -t && "
@@ -146,8 +141,8 @@ def main():
     run_remote_ssh(public_ip, write_nginx, ssh_key)
     print("Nginx configured with TLS and static WebLLM model mirror active.")
 
-    # 9. Configure & Start systemd service
-    print("\n--- 9. Configuring & Starting start_web.service ---")
+    # 8. Configure & Start systemd service
+    print("\n--- 8. Configuring & Starting start_web.service ---")
     update_env = (
         "sudo mkdir -p /etc/start && "
         "if sudo grep -q 'START_BACKEND_BUILD_VERSION' /etc/start/start.env; then "
@@ -192,8 +187,8 @@ WantedBy=multi-user.target
         if res.stdout.strip().endswith("200"):
             break
 
-    # 10. Health & TLS verification
-    print("\n--- 10. Verifying Local and Remote HTTPS Health Endpoints ---")
+    # 9. Health & TLS verification
+    print("\n--- 9. Verifying Local and Remote HTTPS Health Endpoints ---")
     local_health = run_remote_ssh(public_ip, "curl -s http://127.0.0.1:8000/api/v1/health", ssh_key)
     print(f"Local Health: {local_health.stdout}")
 

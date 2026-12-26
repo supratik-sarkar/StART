@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Deterministic Production Frontend Build Script for StART.
 
-Reads committed non-secret public frontend configuration from deploy/cloudflare/public_frontend_config.json,
+Reads committed non-secret public frontend configuration from webapp/deploy/cloudflare/public_frontend_config.json,
 exports required public environment variables (e.g. VITE_TURNSTILE_SITE_KEY),
 and executes a reproducible production frontend build.
 """
@@ -12,9 +12,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-WEB_DIR = ROOT / "webapp"
-CONFIG_PATH = ROOT / "deploy" / "cloudflare" / "public_frontend_config.json"
+DEPLOY_DIR = Path(__file__).resolve().parent
+WEB_DIR = DEPLOY_DIR.parent
+CONFIG_PATH = DEPLOY_DIR / "cloudflare" / "public_frontend_config.json"
 
 
 def build_frontend() -> None:
