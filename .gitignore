@@ -87,11 +87,7 @@ Thumbs.db
 *~
 *.log
 
-# ── Recording intermediates ─────────────────────────────────────────────────
-# The rendered demo assets under docs/media/ ARE committed — the README links
-# them. Only the raw capture is ignored, because it re-renders from the cast.
-docs/media/*.cast
-!docs/media/start-demo.cast
+# ── Screen recordings ───────────────────────────────────────────────────────
 *.mov
 *.MOV
 
@@ -103,9 +99,6 @@ docs/media/*.cast
 
 # Private project state
 tmp/
-
-# Demo controller output (kept beneath the canonical output root)
-start_output/demo_results/
 
 # wrangler files
 .wrangler
