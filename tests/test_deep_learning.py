@@ -1,12 +1,10 @@
 from __future__ import annotations
 
-import os
-import subprocess
-import sys
 from pathlib import Path
 
 import pytest
 
+from scenarios.notebooks import run_notebook
 from start.modeling.data import TARGET_COLUMN, feature_columns, load_attrition_dataset, three_way_split
 from start.modeling.deep_learning import (
     SUPPORTED_ARCHITECTURES,
@@ -17,7 +15,6 @@ from start.modeling.deep_learning import (
 
 torch = pytest.importorskip("torch", reason="DL tests require the [torch] extra")
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.fixture(scope="module")
@@ -190,19 +187,9 @@ def test_mlp_resolves_via_model_factory():
     }
 
 
-def test_notebook_03_smoke_execution(tmp_path):
-    """The DL notebook must run end-to-end as a plain script (the local
-    VS Code / Jupyter contract) using fast-mode training."""
-    env = {**os.environ, "START_NB_FAST": "1"}
-    proc = subprocess.run(
-        [sys.executable, str(REPO_ROOT / "notebooks" / "03_deep_learning_model_review.py")],
-        cwd=tmp_path,
-        env=env,
-        capture_output=True,
-        text=True,
-        timeout=420,
-    )
-    assert proc.returncode == 0, proc.stderr[-2000:]
-    assert "Sign-off recommendation" in proc.stdout
-    assert "Report:" in proc.stdout
+def test_deep_learning_notebook_runs(tmp_path):
+    """Every code cell of the deep-learning notebook runs, in order, on a clean folder."""
+    out = run_notebook("deep_learning_review.ipynb", tmp_path)
+    assert "Sign-off recommendation" in out
+    assert "Report:" in out
     assert (tmp_path / "start_output" / "ledger.jsonl").exists()

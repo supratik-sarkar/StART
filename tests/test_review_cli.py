@@ -154,12 +154,11 @@ def test_review_help_lists_full_surface():
         assert flag in out
 
 
-def test_review_notebook_py_compiles():
-    import py_compile
-    from pathlib import Path
+def test_review_notebook_runs(tmp_path):
+    from scenarios.notebooks import run_notebook
 
-    root = Path(__file__).resolve().parents[1]
-    py_compile.compile(str(root / "notebooks" / "04_model_review.py"), doraise=True)
+    out = run_notebook("model_review.ipynb", tmp_path)
+    assert "sign-off:" in out and "report:" in out
 
 
 def test_review_ipynb_is_valid_and_exposes_surface():
@@ -167,7 +166,7 @@ def test_review_ipynb_is_valid_and_exposes_surface():
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[1]
-    nb = json.loads((root / "notebooks" / "04_model_review.ipynb").read_text())
+    nb = json.loads((root / "examples" / "notebooks" / "model_review.ipynb").read_text())
     assert nb["nbformat"] == 4 and len(nb["cells"]) > 5
     code = "\n".join("".join(c["source"]) for c in nb["cells"] if c["cell_type"] == "code")
     assert "ReviewOrchestrator" in code
@@ -214,12 +213,11 @@ def test_enterprise_help_documents_flag():
     assert "--enterprise" in _clean(result.output)
 
 
-def test_enterprise_notebook_py_compiles():
-    import py_compile
-    from pathlib import Path
+def test_layered_review_notebook_runs(tmp_path):
+    from scenarios.notebooks import run_notebook
 
-    root = Path(__file__).resolve().parents[1]
-    py_compile.compile(str(root / "notebooks" / "05_enterprise_review.py"), doraise=True)
+    out = run_notebook("layered_review.ipynb", tmp_path)
+    assert "findings:" in out and "dashboard:" in out
 
 
 def test_enterprise_ipynb_exposes_full_surface():
@@ -227,7 +225,7 @@ def test_enterprise_ipynb_exposes_full_surface():
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[1]
-    nb = json.loads((root / "notebooks" / "05_enterprise_review.ipynb").read_text())
+    nb = json.loads((root / "examples" / "notebooks" / "layered_review.ipynb").read_text())
     assert nb["nbformat"] == 4
     code = "\n".join("".join(c["source"]) for c in nb["cells"] if c["cell_type"] == "code")
     assert "EnterpriseReviewOrchestrator" in code

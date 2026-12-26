@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import base64
 import io
+import json
+import re
 from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
 import pytest
-from demo_controller import PTYController
 from rich.console import Console
 
 import start.providers.llm as llm_mod
@@ -29,6 +31,20 @@ from start.review.terminal_observability import (
     build_flight_a_presentation_context,
     resolve_authority_presentation,
 )
+
+
+def _shown(output: str) -> str:
+    """The text a presentation terminal shows: suppressed parts and signals are left out."""
+    visible, hidden = "", False
+    for part in re.split(r"(\x1b\]777;StART=[^\x07]*\x07)", output):
+        if not part.startswith("\x1b]777;"):
+            visible += "" if hidden else part
+            continue
+        body = part.removeprefix("\x1b]777;StART=").removesuffix("\x07")
+        signal = json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)))
+        if signal["action"] == "viewer_suppression":
+            hidden = signal["enabled"]
+    return visible
 
 
 def _sequence_bundle() -> SimpleNamespace:
@@ -234,14 +250,9 @@ def test_d2_d4_rejected_grounding_is_typed_truthfully_and_raw_json_is_viewer_onl
 
     output = stream.getvalue()
     if presentation_mode:
-        viewer = io.BytesIO()
-        controller = PTYController(presentation_mode=True)
-        controller._viewer_stream = viewer
-        controller.consume_data(output.encode())
-        controller.release_viewer_hold()
-        viewer_output = viewer.getvalue().decode()
+        viewer_output = _shown(output)
         assert "Raw JSON:" not in viewer_output
-        assert "Raw JSON:" in controller.transcript
+        assert "Raw JSON:" in output
     else:
         viewer_output = output
         assert "Raw JSON:" in viewer_output
@@ -333,10 +344,7 @@ def test_d4_raw_rejection_helper_preserves_nonpresentation_diagnostics(
         label="Raw JSON",
         payload='{"rejected": true}',
     )
-    viewer = io.BytesIO()
-    controller = PTYController(presentation_mode=True)
-    controller._viewer_stream = viewer
-    controller.consume_data(presentation_stream.getvalue().encode())
-    assert "Raw JSON" in controller.transcript
-    assert '"rejected": true' in controller.transcript
-    assert viewer.getvalue() == b""
+    output = presentation_stream.getvalue()
+    assert "Raw JSON" in output
+    assert '"rejected": true' in output
+    assert _shown(output) == ""

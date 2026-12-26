@@ -399,8 +399,8 @@ def test_walk_forward_strict_non_leakage(audit_market_data):
 
 
 def test_non_interactive_showcase_execution(tmp_path):
-    """Verify scripts/demo_portfolio_intelligence.py executes cleanly end-to-end."""
-    from scripts.demo_portfolio_intelligence import run_showcase
+    """Verify tests/scenarios/demo_portfolio_intelligence.py executes cleanly end-to-end."""
+    from scenarios.demo_portfolio_intelligence import run_showcase
 
     summary = run_showcase(output_dir=tmp_path)
     assert summary["status"] == "SUCCESS"

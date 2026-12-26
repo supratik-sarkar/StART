@@ -15,8 +15,8 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import numpy as np
-from scripts.run_gate6_showcase import run_gate6_showcase
 
+from scenarios.demo_scenario_analysis import run_gate6_showcase
 from start.portfolio import (
     ReverseStressNorm,
     ReverseStressSpec,

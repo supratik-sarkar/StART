@@ -6,7 +6,7 @@ pull-request gate, because the two disagreed about what to check:
 * core-ci linted with a narrowed, non-blocking rule set; the scheduled job linted
   with the full pyproject configuration and blocked on it;
 * core-ci skipped fifteen stale modules with ``--ignore`` flags; the scheduled jobs
-  ran them;
+  ran them (single tests are now listed in tests/quarantine.txt instead);
 * nothing installed with ``constraints.txt``, so tool versions drifted between runs;
 * a weekly job selected ``-m integration`` when no test carries that marker, so
   pytest collected nothing and exited 5.
@@ -126,7 +126,9 @@ def test_quarantine_entries_exist():
     for raw in listing.read_text(encoding="utf-8").splitlines():
         entry = raw.split("#", 1)[0].strip()
         if entry:
-            assert (ROOT / entry).is_file(), f"quarantine.txt lists missing file: {entry}"
+            file, _, test = entry.partition("::")
+            assert test, f"quarantine.txt must name single tests, not files: {entry}"
+            assert f"def {test}(" in (ROOT / file).read_text(encoding="utf-8"), f"no such test: {entry}"
 
 
 def test_pre_commit_ruff_matches_the_ci_pin():

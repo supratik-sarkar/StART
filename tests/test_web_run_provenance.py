@@ -12,7 +12,6 @@ Validates the binding requirements for v5.1.1:
 
 from __future__ import annotations
 
-import ast
 import time
 
 import numpy as np
@@ -111,55 +110,6 @@ def test_context_semantic_labels_truthful() -> None:
     assert "credit default" not in credit_spec.description.lower()
     assert "credit" not in credit_spec.badges
     assert "benchmark" in credit_spec.badges
-
-
-def test_hardened_ast_acceptance_analyzer_catches_violations() -> None:
-    """Requirement 10: ACCEPTANCE_SELF_DECLARED_PASS_GATES == 0.
-
-    Verify the hardened semantic AST checker rejects:
-    - literal booleans
-    - literal success strings ('PASS', 'OK', 'SUCCESS', 'true')
-    - literal numbers (0, 0.0)
-    - returncode-only ternary expressions
-    - constant predicate lambdas
-    - missing runtime artifact citation
-    """
-    from scripts.run_v511_acceptance import check_ast_gate_integrity
-
-    snippet_bad_bool = """
-def test_fake():
-    record_gate("TEST_GATE", True, lambda x: x, "HTTP response")
-"""
-    violations = check_ast_gate_integrity(ast.parse(snippet_bad_bool))
-    assert any("Boolean literal" in v[1] for v in violations)
-
-    snippet_bad_str = """
-def test_fake():
-    record_gate("TEST_GATE", "PASS", lambda x: x == "PASS", "HTTP response")
-"""
-    violations = check_ast_gate_integrity(ast.parse(snippet_bad_str))
-    assert any("Literal success string" in v[1] for v in violations)
-
-    snippet_bad_num = """
-def test_fake():
-    record_gate("TEST_GATE", 0, lambda x: x == 0, "HTTP response")
-"""
-    violations = check_ast_gate_integrity(ast.parse(snippet_bad_num))
-    assert any("Literal zero number" in v[1] for v in violations)
-
-    snippet_bad_lambda = """
-def test_fake():
-    record_gate("TEST_GATE", observed_var, lambda x: True, "HTTP response")
-"""
-    violations = check_ast_gate_integrity(ast.parse(snippet_bad_lambda))
-    assert any("Constant lambda" in v[1] for v in violations)
-
-    snippet_bad_source = """
-def test_fake():
-    record_gate("TEST_GATE", observed_var, lambda x: x > 0, "Self declaration")
-"""
-    violations = check_ast_gate_integrity(ast.parse(snippet_bad_source))
-    assert any("Source must cite a concrete runtime artifact" in v[1] for v in violations)
 
 
 def test_server_review_gating_hydration(client: TestClient) -> None:

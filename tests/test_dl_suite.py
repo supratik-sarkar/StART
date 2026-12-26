@@ -351,16 +351,12 @@ def test_no_key_leakage_in_dl_outputs(tmp_path, monkeypatch):
 # --------------------------------------------------------------------------- #
 # Notebook + config sanity
 # --------------------------------------------------------------------------- #
-def test_dl_notebook_compiles():
-    import py_compile
-
-    py_compile.compile(str(REPO_ROOT / "notebooks" / "03_deep_learning_model_review.py"), doraise=True)
 
 
 def test_dl_ipynb_is_valid_notebook():
     import json
 
-    nb = json.loads((REPO_ROOT / "notebooks" / "03_deep_learning_model_review.ipynb").read_text())
+    nb = json.loads((REPO_ROOT / "examples" / "notebooks" / "deep_learning_review.ipynb").read_text())
     assert nb["nbformat"] == 4
     assert len(nb["cells"]) > 5
     code = "\n".join("".join(c["source"]) for c in nb["cells"] if c["cell_type"] == "code")

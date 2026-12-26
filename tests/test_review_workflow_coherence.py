@@ -11,16 +11,7 @@ import pandas as pd
 import pytest
 from rich.console import Console
 
-from start.review.coherence_verifier import (
-    _configuration_resolution_proofs,
-    _pairwise_cover_v2,
-    _predictive_fixture,
-    _unified_fixture,
-    failure_reconciliation_v2,
-    generalized_explainability_invariant,
-    run_verification,
-    semantic_invariants_v3,
-)
+from scenarios.coherence import predictive_envelope, unified_envelope
 from start.review.terminal_observability import PresentationEventKind, TerminalReviewObserver
 from start.review.workflow_coherence import (
     AgentDecisionTrace,
@@ -93,8 +84,8 @@ def test_predictive_contract_separates_intake_problem_and_capability_plan() -> N
 
 
 def test_predictive_contract_uses_actual_tabular_and_temporal_explainability_identity() -> None:
-    tabular = _predictive_fixture(sequence=False)
-    temporal = _predictive_fixture(sequence=True)
+    tabular = predictive_envelope(sequence=False)
+    temporal = predictive_envelope(sequence=True)
 
     assert tabular.problem.domain_payloads["predictive"]["explainability"] == (
         "PENDING_RUNTIME_RESOLUTION"
@@ -112,65 +103,6 @@ def test_predictive_contract_uses_actual_tabular_and_temporal_explainability_ide
     assert temporal.problem.domain_payloads["predictive"]["explainability"] == (
         "Temporal Input-Gradient Saliency / INPUT_GRADIENT"
     )
-
-
-def test_generalized_explainability_invariant_discovers_predictive_cases() -> None:
-    def predictive_case(
-        case_id: str,
-        modality: str,
-        contract: str,
-        execution: str,
-        evidence: str | None,
-    ) -> dict[str, object]:
-        return {
-            "case_id": case_id,
-            "problem_contract": {
-                "domains": ["predictive"],
-                "domain_payloads": {
-                    "predictive": {
-                        "modality": modality,
-                        "explainability": contract,
-                    }
-                },
-            },
-            "deterministic_execution_summaries": [
-                {"operations": [f"explainability={execution}"]}
-            ],
-            "evidence_explainability_method_identities": (
-                []
-                if evidence is None
-                else [{"test_id": "registered.explainability", "method": evidence}]
-            ),
-        }
-
-    result = generalized_explainability_invariant(
-        [
-            predictive_case("arbitrary-a", "tabular", "permutation", "permutation", "permutation"),
-            predictive_case(
-                "arbitrary-b",
-                "temporal_sequence",
-                "Temporal Input-Gradient Saliency / INPUT_GRADIENT",
-                "Temporal Input-Gradient Saliency / INPUT_GRADIENT",
-                None,
-            ),
-            {"case_id": "non-predictive", "problem_contract": {"domains": ["market"]}},
-        ]
-    )
-
-    assert result["status"] == "PASS"
-    assert result["applicable_case_count"] == 2
-    assert result["discovered_predictive_cases"] == ["arbitrary-a", "arbitrary-b"]
-
-    missing_contract = predictive_case(
-        "arbitrary-missing-contract",
-        "tabular",
-        "",
-        "permutation",
-        "permutation",
-    )
-    rejected = generalized_explainability_invariant([missing_contract])
-    assert rejected["status"] == "FAIL"
-    assert rejected["failures"][0]["case_id"] == "arbitrary-missing-contract"
 
 
 @pytest.mark.parametrize(
@@ -340,85 +272,6 @@ def test_identical_consecutive_spine_state_is_coalesced() -> None:
     assert len(observer.events) == 2
 
 
-def test_repository_owned_verifier_is_deterministic_and_complete() -> None:
-    workspace = Path(__file__).parents[1]
-    first = run_verification(workspace)
-    second = run_verification(workspace)
-
-    assert first == second
-    assert first["status"] == "PASS"
-    assert first["hosted_calls"] == 0
-    assert first["contract_enumeration"]["count"] > 20
-    assert first["pairwise_cover"]["count"] > 0
-    assert all(case["status"] == "PASS" for case in first["bounded_executable_cases"])
-    assert all(
-        case["execution_proof"]["executed_surfaces"]
-        for case in first["bounded_executable_cases"]
-    )
-    assert all(case["status"] == "PASS" for case in first["fail_closed_negative_cases"])
-    assert all(item["status"] == "PASS" for item in first["production_wiring"])
-    assert first["generalization_guards"]["status"] == "PASS"
-
-
-def test_v2_pairwise_cover_spans_every_feasible_pair() -> None:
-    cover = _pairwise_cover_v2()
-
-    assert cover["case_count"] < cover["candidate_count"]
-    assert cover["feasible_pairs_left_uncovered"] == 0
-    assert cover["covered_pair_count"] > 0
-    assert cover["uncovered_pairs"]
-    assert all(row["reason"].startswith("CONSTRAINED_OUT") for row in cover["uncovered_pairs"])
-    assert {
-        "review_mode",
-        "domain",
-        "technology",
-        "model_architecture_family",
-        "data_source_class",
-        "target_output_mode",
-        "lifecycle",
-        "review_scope",
-        "materiality",
-        "reviewer_backend",
-    } == set(cover["dimensions"])
-    assert all(case["verification_level"] == "CONFIGURATION_RESOLVED" for case in cover["cases"])
-    assert not any(case["hosted_call"] for case in cover["cases"])
-
-
-def test_v2_lifecycle_scope_and_backend_configuration_resolution() -> None:
-    proof = _configuration_resolution_proofs()
-
-    assert proof["status"] == "PASS"
-    assert len(proof["lifecycles"]) == 5
-    assert len(proof["reviewer_backends"]) == 4
-    assert proof["review_scope"]["customized_is_registry_subset"] is True
-    assert proof["hosted_calls"] == 0
-
-
-def test_v2_reconciles_exact_cached_failure_manifest() -> None:
-    result = failure_reconciliation_v2(Path(__file__).parents[1])
-
-    assert result["previous_failures_accounted"] == "18/18"
-    assert result["cache_exact_match"] is True
-    assert result["classification_counts"] == {
-        "INTERRUPTED_RUN_ARTIFACT": 1,
-        "PRE_EXISTING_UNRELATED_DEFECT": 5,
-        "STALE_TEST_EXPECTATION": 12,
-    }
-    assert len(result["records"]) == 18
-    required = {
-        "node_id",
-        "test_file",
-        "failure_assertion",
-        "expected_behavior",
-        "actual_behavior",
-        "authoritative_contract",
-        "predates_accepted_semantic_change",
-        "bounded_rerun_result",
-        "classification",
-    }
-    assert all(required <= set(record) for record in result["records"])
-
-
 def test_non_demo_temporal_metadata_and_explainability_are_runtime_derived() -> None:
     from start.data.selection import select_temporal_sequence
     from start.interactive_review import ReviewConfig
@@ -522,7 +375,7 @@ def test_domain_alternatives_are_registered_surfaces(domains: tuple[str, ...]) -
     from start.review.architecture import ReviewDomain
 
     enum_domains = tuple(ReviewDomain(domain) for domain in domains)
-    envelope = _unified_fixture(enum_domains)
+    envelope = unified_envelope(enum_domains)
     alternatives = envelope.problem.candidate_methods
 
     assert alternatives
@@ -532,47 +385,3 @@ def test_domain_alternatives_are_registered_surfaces(domains: tuple[str, ...]) -
         assert all(":" in alternative for alternative in alternatives)
     for domain in domains:
         assert envelope.problem.domain_payloads[domain]["analytical_surfaces"]
-
-
-def test_v3_semantic_invariants_reject_known_bad_shapes_and_conditions() -> None:
-    case = {
-        "case_id": "bad-temporal",
-        "production_route": "interactive_predictive_review",
-        "data_intake_contract": {
-            "dimensions": {"samples": 30, "timesteps": 4, "features": 2},
-            "provenance_metadata": {
-                "notes": [
-                    "Multivariate temporal sequence dataset: 800 sequences, 24 timesteps, 3 features.",
-                    "Order-preserving contiguous temporal block split (480 train / 160 test / 160 OOS).",
-                ],
-                "parameters": {"split_sizes": {"train": 18, "test": 6, "oos": 6}},
-            },
-            "limitations": [],
-        },
-        "problem_contract": {
-            "domain_payloads": {
-                "predictive": {
-                    "modality": "temporal_sequence",
-                    "explainability": "integrated_gradients",
-                }
-            },
-            "candidate_methods": ["gru"],
-        },
-        "deterministic_execution_summaries": [{"operations": ["explainability=integrated_gradients"]}],
-        "run_outcome_capsule": {
-            "run_id": "DUPLICATE",
-            "governance_policy": "governance=REMEDIATION_REQUIRED; policy=ALLOW",
-            "remaining_conditions": ["NONE_RECORDED"],
-            "deterministic_results": ["['model development', 'evidence commit']"],
-        },
-    }
-    result = semantic_invariants_v3([case, {**case, "case_id": "duplicate-run"}])
-
-    failed = {item["invariant"] for item in result["failures"]}
-    assert result["status"] == "FAIL"
-    assert "temporal_dimensions_match_provenance" in failed
-    assert "temporal_split_matches_provenance" in failed
-    assert "explainability_identity_consistent" in failed
-    assert "governance_conditions_agree" in failed
-    assert "run_ids_unique_within_verification_batch" in failed
-    assert "outcome_values_are_semantic_not_collection_repr" in failed

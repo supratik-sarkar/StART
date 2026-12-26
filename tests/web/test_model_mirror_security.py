@@ -27,7 +27,7 @@ def needs_live_mirror(test):
 
 ORACLE_MODEL_URL = f"{ORACLE_ORIGIN}/webllm-models/SmolLM2-1.7B-Instruct-q4f16_1-MLC"
 PUBLIC_GATEWAY = "https://start-mrt-gateway.sapman.workers.dev"
-MANIFEST_PATH = Path(__file__).resolve().parent.parent.parent / "deploy" / "oracle" / "webllm_model_manifest.json"
+MANIFEST_PATH = Path(__file__).resolve().parents[2] / "webapp/deploy/origin/webllm_model_manifest.json"
 
 
 def http_request(url: str, method: str = "GET", headers: dict | None = None) -> tuple[int, dict[str, str], bytes]:

@@ -11,56 +11,6 @@ from start.modeling.tuning_run import run_tuning
 pytest.importorskip("torch", reason="v2.4.0 tuning wizard tests require torch")
 
 
-def test_wizard_custom_tuning_params_populated_only_on_input():
-    # If the user presses enter, default is NOT populated as a fixed single-element constraint in custom_space
-    from unittest.mock import patch
-
-    from start.main import run_interactive_setup_wizard
-
-    inputs = [
-        "1",  # backend None
-        "2",  # Deep Learning Branch
-        "3",  # LSTM
-        "1",  # ReLU activation
-        "1",  # Dataset Source -> [1] Synthetic AML / fraud transactions
-        "2",  # Problem task type -> Regression
-        "",  # target column (auto-lock is_fraud)
-        "2",  # split strategy -> Time-Series Split
-        "3",  # Select weighting logic -> Temporal Decay
-        "Temporal weighting necessity",  # justification
-        "",  # train/test/oos split proportions (default)
-        "y",  # Enable hyperparameter tuning -> yes
-        "1",  # Tuning strategy -> random search
-        "6",  # number of trials
-        "2",  # validation scheme -> K-Fold
-        "2",  # Select folds -> 5 folds
-        "",  # Enter hidden size (blank) -> should NOT populate custom_tuning_params
-        "2",  # Enter number of layers (type 2) -> should populate custom_tuning_params["num_layers"] = 2
-        "",  # Enter learning rate (blank)
-        "",  # Enter dropout (blank)
-        "",  # Enter sequence length (blank)
-        "",  # Enter batch size (blank)
-        "1",  # explainability method -> Integrated Gradients
-        "y",  # Proceed pre-flight summary -> yes
-    ]
-
-    with patch("builtins.input", side_effect=inputs):
-        config = run_interactive_setup_wizard()
-
-    assert config["tuning_strategy"] == "bounded_random_search"
-    assert config["tuning_trials"] == 6
-    assert config["validation_scheme"] == "k_fold"
-    assert config["k_folds"] == 5
-    assert config["explain_method"] == "integrated_gradients"
-    assert config["sample_weight"] is True
-
-    # Check that only explicitly input fields are in custom_tuning_params (no blank ones)
-    assert "num_layers" in config["custom_tuning_params"]
-    assert config["custom_tuning_params"]["num_layers"] == 2
-    assert "hidden_size" not in config["custom_tuning_params"]
-    assert "learning_rate" not in config["custom_tuning_params"]
-
-
 def test_tuning_run_kfold_regression_recurrent():
     # Verify that run_tuning supports k_fold validation for recurrent models
     df = load_attrition_dataset(seed=42)

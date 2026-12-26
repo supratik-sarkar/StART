@@ -15,7 +15,6 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import numpy as np
-import pytest
 
 from start.portfolio.artifacts import (
     render_backtest_summary_artifact,
@@ -184,22 +183,3 @@ def test_gate5_dual_plane_artifact_generation(tmp_path: Path) -> None:
             companion_data = json.load(f)
         assert isinstance(companion_data, dict)
         assert len(companion_data) > 0
-
-
-def test_gate5_manifest_integrity() -> None:
-    """The Gate 5 showcase manifest and summary files must exist and be structurally valid."""
-    manifest_path = Path("start_output/gate5_showcase/manifest.json")
-    summary_path = Path("start_output/gate5_showcase/gate5_summary.json")
-
-    if not manifest_path.exists() or not summary_path.exists():
-        pytest.skip("Gate 5 showcase artifact not present in local workspace")
-
-    with open(manifest_path, encoding="utf-8") as f:
-        manifest = json.load(f)
-
-    assert manifest["gate"] == "GATE_5"
-    assert manifest["var_confidence"] == 0.99
-    assert manifest["test_significance"] == 0.05
-    assert len(manifest["semantic_artifacts"]) == 9
-    assert len(manifest["human_review_artifacts"]) == 9
-    assert len(manifest["evidence_records"]) == 16

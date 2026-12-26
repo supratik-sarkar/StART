@@ -5,14 +5,6 @@ from __future__ import annotations
 from io import StringIO
 from types import SimpleNamespace
 
-import pytest
-from demo_controller import (
-    DemoProgress,
-    SessionResult,
-    SessionStatus,
-    configure_presentation_mode,
-    log,
-)
 from rich.console import Console
 
 from start.core.schemas import EvidenceRecord, Status, TestResult
@@ -500,57 +492,6 @@ def test_curated_evidence_policy_keeps_full_count_and_compact_summary() -> None:
     assert text.count("EVIDENCE COMMITTED") == 2
     assert "+ 1 additional canonical EvidenceRecords committed" in text
     assert "portfolio=2" in text and "scenario=1" in text
-
-
-def test_demo_progress_is_result_derived_and_session_scoped() -> None:
-    console, stream = _console()
-    single = DemoProgress(["SESSION_B_MARKET"])
-    single.start("SESSION_B_MARKET")
-    console.print(single.render())
-    assert "FLIGHT B" in stream.getvalue()
-    assert "FLIGHT C" not in stream.getvalue()
-
-    combined = DemoProgress(
-        ["SESSION_A_TEMPORAL", "SESSION_B_MARKET", "SESSION_C_POLICY"]
-    )
-    combined.start("SESSION_A_TEMPORAL")
-    combined.finish(
-        SessionResult(
-            session_id="SESSION_A_TEMPORAL",
-            controller_status=SessionStatus.COMPLETE,
-        )
-    )
-    assert combined.states == {
-        "SESSION_A_TEMPORAL": "COMPLETE",
-        "SESSION_B_MARKET": "NOT_STARTED",
-        "SESSION_C_POLICY": "NOT_STARTED",
-    }
-    combined.start("SESSION_B_MARKET")
-    assert combined.states["SESSION_B_MARKET"] == "ACTIVE"
-    assert combined.states["SESSION_C_POLICY"] == "NOT_STARTED"
-    combined.finish(
-        SessionResult(
-            session_id="SESSION_B_MARKET",
-            controller_status=SessionStatus.COMPLETE,
-            opa_decision="OPA_LOCAL:DENY",
-            attestation_merkle_state="WITHHELD",
-        )
-    )
-    assert combined.opa == "DENY"
-    assert combined.attestation == "WITHHELD"
-
-
-def test_presentation_mode_suppresses_controller_debug_chatter(
-    capsys: pytest.CaptureFixture[str],
-) -> None:
-    configure_presentation_mode(True)
-    try:
-        log("[SESSION_A_TEMPORAL] State A_MODE: awaiting prompt boundary...")
-        captured = capsys.readouterr()
-        assert captured.err == ""
-        assert captured.out == ""
-    finally:
-        configure_presentation_mode(False)
 
 
 def test_offline_temporal_twin_responses_are_semantically_distinct() -> None:

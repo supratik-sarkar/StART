@@ -204,7 +204,7 @@ def load_preset_dataset(preset_key: str, seed: int = 42) -> pd.DataFrame:
 
     else:
         # Fallback: locally generated transaction data. Never a medical dataset
-        # relabelled as something else — see tests/test_v401_contracts.py.
+        # relabelled as something else — see tests/test_data_source_contracts.py.
         from start.data.synthetic import generate_synthetic_transactions
 
         return generate_synthetic_transactions(n_rows=1000, prevalence=0.055, n_features=25, seed=seed)

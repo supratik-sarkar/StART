@@ -44,10 +44,10 @@ CAPABILITY_REGISTRY: tuple[CapabilityRecord, ...] = (
         component_type="Deep Learning",
         classification="PROVEN_ADVANCED",
         purpose="Complete PyTorch tabular DL architecture inspection, layer-by-layer summaries, loss convergence, tuning, ECE calibration, SHAP, and vector SVG artifacts.",
-        implementation_location="src/start/modeling/tabular_dl.py, src/start/modeling/dl_artifacts.py, src/start/review/tables.py",
+        implementation_location="src/start/modeling/tabular_dl.py, src/start/review/tables.py",
         runtime_profile="All profiles (Local PyTorch CPU/MPS/CUDA)",
         privacy_behavior="100% in-process local execution, deterministic seed synchronization, zero data egress.",
-        test_verification="tests/test_v440_institutional_ux_and_architecture.py, tests/test_v441_advanced_langgraph.py",
+        test_verification="tests/test_terminal_views_and_architecture.py, tests/test_graph_langgraph.py",
         fallback_behavior="Deterministic sklearn linear/tree baseline with full metric equivalence.",
     ),
     CapabilityRecord(
@@ -58,7 +58,7 @@ CAPABILITY_REGISTRY: tuple[CapabilityRecord, ...] = (
         implementation_location="src/start/orchestration/state_graph.py, src/start/orchestration/cyclic_executor.py",
         runtime_profile="All profiles (Core, Enterprise, Public)",
         privacy_behavior="100% local, zero data egress, state snapshots cryptographically hashed and persisted locally.",
-        test_verification="tests/test_v441_advanced_langgraph.py, tests/test_v403_graph.py",
+        test_verification="tests/test_graph_langgraph.py, tests/test_graph_bounded_cycles.py",
         fallback_behavior="Deterministic linear/cyclic graph execution with full state isolation.",
     ),
     CapabilityRecord(
@@ -69,7 +69,7 @@ CAPABILITY_REGISTRY: tuple[CapabilityRecord, ...] = (
         implementation_location="src/start/telemetry/otel_tracer.py, src/start/orchestration/events.py",
         runtime_profile="All profiles (local in-memory span collector active by default)",
         privacy_behavior="Local-only by default; sanitized span attributes; API keys, passwords, and raw datasets strictly redacted.",
-        test_verification="tests/test_v441_ai_engineering.py",
+        test_verification="tests/test_telemetry_policy_guardrails.py",
         fallback_behavior="In-memory trace collector with zero network egress.",
     ),
     CapabilityRecord(
@@ -80,7 +80,7 @@ CAPABILITY_REGISTRY: tuple[CapabilityRecord, ...] = (
         implementation_location="src/start/policies/opa_policy_plane.py",
         runtime_profile="All profiles (in-process policy evaluator active; optional external daemon)",
         privacy_behavior="Local evaluation; policy rules evaluated in-process with cryptographic provenance.",
-        test_verification="tests/test_v441_ai_engineering.py",
+        test_verification="tests/test_telemetry_policy_guardrails.py",
         fallback_behavior="Local deterministic rule engine enforcing strict fail-closed security.",
     ),
     CapabilityRecord(
@@ -102,7 +102,7 @@ CAPABILITY_REGISTRY: tuple[CapabilityRecord, ...] = (
         implementation_location="src/start/ai_engineering/nemo_guardrails.py",
         runtime_profile="Enterprise / Public LLM mode",
         privacy_behavior="In-process guardrail evaluation; mathematically forbidden from mutating numerical EvidenceRecords.",
-        test_verification="tests/test_v441_ai_engineering.py",
+        test_verification="tests/test_telemetry_policy_guardrails.py",
         fallback_behavior="Deterministic schema validation and regex grounding gates.",
     ),
     CapabilityRecord(

@@ -1,12 +1,10 @@
-"""Focused presentation-truth and artifact-board regressions for v6.0.2."""
+"""Focused presentation-truth regressions for v6.0.2."""
 
 from __future__ import annotations
 
 import io
-from pathlib import Path
 
 import pandas as pd
-from demo_artifact_board import curate_entries
 from rich.console import Console
 
 from start.registry.market_contexts import MarketContext, ShortRateContext
@@ -83,9 +81,9 @@ def test_predictive_review_plan_uses_supported_explainability_vocabulary() -> No
 
 
 def test_governance_condition_details_project_into_run_outcome() -> None:
-    from start.review.coherence_verifier import _predictive_fixture
+    from scenarios.coherence import predictive_envelope
 
-    envelope = _predictive_fixture(sequence=False)
+    envelope = predictive_envelope(sequence=False)
     envelope.run_id = "RUN-CONDITIONS-PRESENTATION"
     state = ReviewPresentationState(run_id=envelope.run_id)
     state.governance_disposition = "ACCEPT_WITH_CONDITIONS"
@@ -202,44 +200,3 @@ def test_terminal_outcome_groups_alternatives_but_keeps_full_machine_payload() -
     assert "Market:" in rendered and "Treasury:" in rendered
     assert len(capsule.alternatives) == len(full_alternatives)
     assert tuple(event_payload["alternatives"]) == full_alternatives
-
-
-def test_artifact_board_curation_prioritizes_treasury_diagnostics() -> None:
-    entries = [
-        {"artifact_id": f"ART-{index}", "title": title}
-        for index, title in enumerate(
-            (
-                "VaR PnL Timeline",
-                "Backtest Exceptions",
-                "Scenario Contribution",
-                "Reverse Stress",
-                "Covariance Summary",
-                "CEV Elasticity Diagnostic",
-                "Stanton Drift Diagnostic",
-            )
-        )
-    ]
-
-    selected = curate_entries("flight_c", entries, limit=6)
-    titles = {entry["title"] for entry in selected}
-    assert "CEV Elasticity Diagnostic" in titles
-    assert "Stanton Drift Diagnostic" in titles
-
-
-def test_required_artifact_board_wiring_remains_exact_run_and_controlled() -> None:
-    root = Path(__file__).parents[1]
-    source = (root / "demo_controller.py").read_text()
-    board_source = (root / "demo_artifact_board.py").read_text()
-    current_run_source = (root / "src/start/reporting/current_run.py").read_text()
-
-    assert "--presentation-mode" in source
-    assert 'action == "artifact_board"' in source
-    assert "manifest_path=str(payload.get(\"manifest_path\", \"\"))" in source
-    assert "run_id=str(payload.get(\"run_id\", \"\"))" in source
-    assert "load_current_run_manifest(root, run_id)" in board_source
-    assert "current-run artifact manifest" in board_source
-    assert "setInterval(" in board_source
-    assert "dialog.showModal()" in board_source
-    assert "terminal_ratio: float = 0.62" in board_source
-    assert "no historical fallback" in board_source
-    assert "write_current_run_manifest" in current_run_source

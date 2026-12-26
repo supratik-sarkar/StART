@@ -1239,26 +1239,6 @@ def test_acceptance_machine_readable_census_emitted(monkeypatch):
     assert dec["schema_validation_status"] == "VALID"
 
 
-def test_acceptance_harness_consumes_machine_readable_census():
-    """46. Harness parser asserts machine-readable census invariants correctly."""
-    from scripts.run_market_acceptance_from_runbook import MarketAcceptanceRunner
-
-    runner = MarketAcceptanceRunner.__new__(MarketAcceptanceRunner)
-    runner.grounding_censuses = []
-    text = (
-        "Structured Grounding Gate: PASSED — Findings: 2 | "
-        "Evidence refs: 3 | Validated refs: 3 | Invalid: 0\n"
-    )
-    runner._parse_grounding_census(text)
-    assert len(runner.grounding_censuses) == 1
-    c = runner.grounding_censuses[0]
-    assert c["grounding_mode"] == "STRUCTURED"
-    assert c["finding_count"] == 2
-    assert c["evidence_ref_count"] == 3
-    assert c["validated_ref_count"] == 3
-    assert c["invalid_ref_count"] == 0
-
-
 def test_attestation_same_canonical_finding_graph_sealed(sample_review_context):
     """47. Merkle attestation seal binds the exact structured findings content hash."""
     _, ctx = sample_review_context

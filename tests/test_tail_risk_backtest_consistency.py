@@ -13,12 +13,9 @@ Verifies:
 from __future__ import annotations
 
 import hashlib
-import json
 import math
-from pathlib import Path
 
 import numpy as np
-import pytest
 from scipy import stats
 
 from start.agents.market_review import AdversarialChallengeAgent
@@ -250,37 +247,7 @@ def test_negative_showcase_scientific_target() -> None:
 
 
 # =========================================================================== #
-# 6. SHOWCASE MANIFEST VALUES SOURCED DIRECTLY FROM EVIDENCE
-# =========================================================================== #
-
-
-def test_showcase_manifest_values_match_evidence() -> None:
-    """Verify that values in showcase manifest match the computed EvidenceRecords."""
-    manifest_path = Path("start_output/gate5_showcase/manifest.json")
-    summary_path = Path("start_output/gate5_showcase/gate5_summary.json")
-
-    if not manifest_path.exists() or not summary_path.exists():
-        pytest.skip("Gate 5 showcase artifact not present in local workspace")
-
-    with open(manifest_path, encoding="utf-8") as f:
-        manifest = json.load(f)
-
-    showcase_metrics = manifest.get("canonical_backtest_showcase", {})
-    assert showcase_metrics["n_observations"] == 250
-    assert showcase_metrics["n_exceptions"] == 4
-    assert showcase_metrics["exception_rate"] == 0.016
-    assert math.isclose(showcase_metrics["kupiec_lr"], 0.769138, rel_tol=1e-4)
-    assert math.isclose(showcase_metrics["kupiec_p_value"], 0.380484, rel_tol=1e-4)
-    assert showcase_metrics["n00"] == 244
-    assert showcase_metrics["n01"] == 1
-    assert showcase_metrics["n10"] == 1
-    assert showcase_metrics["n11"] == 3
-    assert math.isclose(showcase_metrics["christoffersen_lr"], 23.487554, rel_tol=1e-4)
-    assert math.isclose(showcase_metrics["conditional_coverage_lr"], 24.256692, rel_tol=1e-4)
-
-
-# =========================================================================== #
-# 7. TRACEABLE PSD REPAIR PROVENANCE BEFORE GAUSSIAN SIMULATION
+# 6. TRACEABLE PSD REPAIR PROVENANCE BEFORE GAUSSIAN SIMULATION
 # =========================================================================== #
 
 

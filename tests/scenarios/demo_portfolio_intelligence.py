@@ -69,7 +69,7 @@ def run_showcase(output_dir: Path | str | None = None) -> dict[str, Any]:
     base_out = (
         Path(output_dir)
         if output_dir
-        else Path(__file__).resolve().parent.parent / "start_output" / "gate2_showcase"
+        else Path(__file__).resolve().parents[2] / "start_output" / "gate2_showcase"
     )
     evidence_dir = base_out / "evidence"
     artifacts_dir = base_out / "artifacts"

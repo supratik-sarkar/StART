@@ -154,7 +154,7 @@ def test_no_override_route_exists():
 
 # ------------------------------------------------------------ narrative --
 def test_narrative_reports_both_failures_and_claims_no_blanket_pass():
-    from scripts.demo_market import build_narrative
+    from scenarios.demo_market import build_narrative
 
     results = validation_results()
     records = [EvidenceRecord.from_result(r, run_id="RUN-TEST") for r in results]
@@ -169,7 +169,7 @@ def test_narrative_reports_both_failures_and_claims_no_blanket_pass():
 
 
 def test_narrative_cites_evidence_for_quantitative_claims():
-    from scripts.demo_market import build_narrative
+    from scenarios.demo_market import build_narrative
 
     records = [EvidenceRecord.from_result(r, run_id="RUN-TEST") for r in validation_results()]
     text = build_narrative(records)
@@ -215,7 +215,7 @@ def test_validation_metrics_carry_criterion_detail():
 def test_narrative_citations_have_single_ev_prefix():
     import re
 
-    from scripts.demo_market import build_narrative
+    from scenarios.demo_market import build_narrative
 
     records = [EvidenceRecord.from_result(r, run_id="RUN-TEST") for r in validation_results()]
     text = build_narrative(records)
@@ -327,8 +327,7 @@ def test_value_absent_from_cited_record_fails_closed():
 
 
 def test_all_demo_market_claims_semantically_bound():
-    from scripts.demo_market import build_contexts, build_narrative, run_analytics
-
+    from scenarios.demo_market import build_contexts, build_narrative, run_analytics
     from start.attestation.claims import bind_claims, extract_claims
 
     world, market, incomplete = build_contexts(42)

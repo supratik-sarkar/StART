@@ -227,5 +227,7 @@ def test_report_discloses_agent_mode(stored_run):
 def test_notebooks_compile_without_databricks():
     import py_compile
 
-    for nb in Path("notebooks").glob("*.py"):
+    notebooks = list((Path(__file__).resolve().parents[1] / "examples" / "notebooks").glob("*.py"))
+    assert notebooks
+    for nb in notebooks:
         py_compile.compile(str(nb), doraise=True)

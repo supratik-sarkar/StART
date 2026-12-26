@@ -219,7 +219,7 @@ def test_phase3_search_indexing():
 
 def test_phase1_catalog_census_regression():
     """Verify Phase-1 52/25/2 catalog census remains strictly preserved."""
-    all_tests = list_tests()
+    all_tests = list_tests(include_recommender=True)
     phase1_tests = [t for t in all_tests if getattr(t, "family", "") != "recommender"]
     _CONTEXT_TO_DOMAIN = {
         "tabular": "predictive",

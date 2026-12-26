@@ -15,8 +15,8 @@ here. Data is synthetic, the seed is fixed, and nothing touches the network.
 
 Run::
 
-    python scripts/demo_market.py
-    python scripts/demo_market.py --output-dir /tmp/demo_market
+    python tests/scenarios/demo_market.py
+    python tests/scenarios/demo_market.py --output-dir /tmp/demo_market
 """
 
 from __future__ import annotations

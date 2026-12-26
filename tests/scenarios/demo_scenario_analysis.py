@@ -73,7 +73,7 @@ def run_gate6_showcase() -> dict[str, Any]:
     print("StART — GATE 6 SHOWCASE: INSTITUTIONAL SCENARIO & REVERSE-STRESS INTELLIGENCE")
     print("================================================================================\n")
 
-    out_dir = Path(__file__).resolve().parent.parent / "start_output" / "gate6_showcase"
+    out_dir = Path(__file__).resolve().parents[2] / "start_output" / "gate6_showcase"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     evidence_records: list[EvidenceRecord] = []

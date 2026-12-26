@@ -8,7 +8,6 @@ governance attestation, and explicitly verifies regressions for Failures A-H.
 from __future__ import annotations
 
 import json
-import os
 import re
 import tempfile
 
@@ -277,50 +276,6 @@ def test_failure_b_malformed_criterion_status_handling():
     assert resp.findings[0].criterion_status == CriterionStatus.ABSENT
 
 
-def test_failure_c_unexpected_fallback_safety():
-    """Fallback is authorized only for the registered synthesis question."""
-    from demo_controller import PTYController
-
-    # Unauthorized -> Fails closed
-    ctrl1 = PTYController(timeout=2.0)
-    ctrl1.spawn("echo '  Select action [default: 1]: '; sleep 1")
-    ok1 = ctrl1.read_until_pattern(r"SOME_TARGET", allowed_fallback_action=None)
-    ctrl1.cleanup()
-    assert ok1 is False
-
-    # Authorized -> Injects predetermined action under typed degradation policy
-    ctrl2 = PTYController(timeout=2.0)
-    ctrl2.spawn(
-        "echo 'STRUCTURED_REVIEWER_RESPONSE_INVALID: ungrounded metric'; "
-        "echo -n '  Select action [default: 1]: '; read ans; if [ \"$ans\" = \"1\" ]; then echo 'DONE'; fi"
-    )
-    ok2 = ctrl2.read_until_pattern(
-        r"DONE",
-        allowed_fallback_action="1",
-        failure_policy="CONTINUE_WITHOUT_AGENT_INTERPRETATION",
-        state_id="C_CHK_GOVERNANCE_2",
-        checkpoint_id="market.cross_analytical_synthesis",
-    )
-    ctrl2.cleanup()
-    assert ok2 is True
-
-    # The same malformed response at portfolio allocation must fail closed.
-    ctrl3 = PTYController(timeout=2.0)
-    ctrl3.spawn(
-        "echo 'STRUCTURED_REVIEWER_RESPONSE_INVALID: ungrounded metric'; "
-        "echo -n '  Select action [default: 1]: '; read ans; echo 'UNREACHABLE'"
-    )
-    ok3 = ctrl3.read_until_pattern(
-        r"UNREACHABLE",
-        allowed_fallback_action="1",
-        failure_policy="REQUIRE_VALID_AGENT_RESPONSE",
-        state_id="B_CHK_PORTFOLIO_2",
-        checkpoint_id="market.portfolio_allocation",
-    )
-    ctrl3.cleanup()
-    assert ok3 is False
-
-
 def test_failure_d_market_checkpoint_census_7_with_signoff():
     """Failure D Regression: Market checkpoint census is mechanically 7."""
     bundle = ReviewContextBundle(
@@ -340,25 +295,6 @@ def test_failure_d_market_checkpoint_census_7_with_signoff():
     actual_checkpoints = tuple(d["checkpoint"] for d in decisions)
     assert len(actual_checkpoints) == 7
     assert actual_checkpoints[-1] == "Model Governance & Attestation Sign-off"
-
-
-def test_failure_e_pty_timeout_fails_closed_no_orphans():
-    """Failure E Regression: Child / PTY timeout fails closed cleanly with no orphan process."""
-    from demo_controller import PTYController
-
-    ctrl = PTYController(timeout=1.0)
-    ctrl.spawn("sleep 10")
-    pid = ctrl.pid
-    with pytest.raises(TimeoutError):
-        ctrl.read_until_pattern(r"WILL_NEVER_ARRIVE")
-    ctrl.cleanup()
-    assert ctrl.pid is None
-    try:
-        os.kill(pid, 0)
-        alive = True
-    except (ProcessLookupError, OSError):
-        alive = False
-    assert not alive
 
 
 def test_failure_f_structured_reviewer_parse_failure_fallback(monkeypatch):
