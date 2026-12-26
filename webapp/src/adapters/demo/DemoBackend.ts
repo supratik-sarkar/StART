@@ -83,7 +83,7 @@ export class DemoBackend implements StartBackend {
       ],
       domains: {},
       deferred_capabilities: [],
-      ai_provider: { provider: 'openai', model: 'gpt-5.1', status: 'ONLINE', source: 'demo', strict_zero_substitution: true },
+      ai_provider: { provider: 'demo', model: 'scripted replies', status: 'ONLINE', source: 'demo', strict_zero_substitution: true },
     }
   }
   async listExecutionContexts(){ return contexts }
